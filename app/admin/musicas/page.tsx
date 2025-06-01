@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { ID } from 'appwrite'
+import { ID, Query } from 'appwrite'
 import { databases } from '@/lib/appwrite'
 
 const databaseId = '683a470f0024487be249'
@@ -23,36 +23,50 @@ export default function MusicasAdminPage() {
   const [lyrics, setLyrics] = useState('')
   const [chords, setChords] = useState('')
   const [musicas, setMusicas] = useState<Musica[]>([])
+  const [editId, setEditId] = useState<string | null>(null)
 
   const getMusicas = async () => {
-    const res = await databases.listDocuments(databaseId, collectionId)
-    setMusicas(
-      res.documents.map((doc) => ({
-        $id: doc.$id,
-        title: doc.title,
-        key: doc.key,
-        link: doc.link,
-        lyrics: doc.lyrics,
-        chords: doc.chords,
-      }))
-    )
+    const res = await databases.listDocuments(databaseId, collectionId, [Query.orderDesc('$createdAt')])
+    setMusicas(res.documents as unknown as Musica[])
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    await databases.createDocument(databaseId, collectionId, ID.unique(), {
-      title,
-      key,
-      link,
-      lyrics,
-      chords,
-    })
+
+    const data = { title, key, link, lyrics, chords }
+
+    if (editId) {
+      // Atualizar música existente
+      await databases.updateDocument(databaseId, collectionId, editId, data)
+      setEditId(null)
+    } else {
+      // Criar nova música
+      await databases.createDocument(databaseId, collectionId, ID.unique(), data)
+    }
+
+    // Limpar formulário e atualizar lista
     setTitle('')
     setKey('')
     setLink('')
     setLyrics('')
     setChords('')
     getMusicas()
+  }
+
+  const handleEdit = (musica: Musica) => {
+    setEditId(musica.$id)
+    setTitle(musica.title)
+    setKey(musica.key)
+    setLink(musica.link)
+    setLyrics(musica.lyrics)
+    setChords(musica.chords)
+  }
+
+  const handleDelete = async (id: string) => {
+    if (confirm('Tem certeza que deseja excluir esta música?')) {
+      await databases.deleteDocument(databaseId, collectionId, id)
+      getMusicas()
+    }
   }
 
   useEffect(() => {
@@ -105,8 +119,24 @@ export default function MusicasAdminPage() {
           required
         />
         <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded">
-          Adicionar Música
+          {editId ? 'Salvar Alterações' : 'Adicionar Música'}
         </button>
+        {editId && (
+          <button
+            type="button"
+            onClick={() => {
+              setEditId(null)
+              setTitle('')
+              setKey('')
+              setLink('')
+              setLyrics('')
+              setChords('')
+            }}
+            className="ml-2 bg-gray-500 text-white px-4 py-2 rounded"
+          >
+            Cancelar
+          </button>
+        )}
       </form>
 
       <div>
@@ -126,6 +156,20 @@ export default function MusicasAdminPage() {
               <div className="mt-2">
                 <strong>Cifras:</strong>
                 <pre className="bg-gray-100 p-2 text-sm whitespace-pre-wrap">{musica.chords}</pre>
+              </div>
+              <div className="mt-2 flex gap-2">
+                <button
+                  onClick={() => handleEdit(musica)}
+                  className="bg-yellow-500 text-white px-3 py-1 rounded text-sm"
+                >
+                  Editar
+                </button>
+                <button
+                  onClick={() => handleDelete(musica.$id)}
+                  className="bg-red-600 text-white px-3 py-1 rounded text-sm"
+                >
+                  Excluir
+                </button>
               </div>
             </li>
           ))}
