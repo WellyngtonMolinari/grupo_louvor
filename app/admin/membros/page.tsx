@@ -10,7 +10,7 @@ const collectionId = '683a4a00001737acf313'
 interface Membro {
   $id: string
   name: string
-  role: string[]
+  roles: string[]  // corrigido
 }
 
 const roleOptions = [
@@ -39,7 +39,7 @@ export default function MembrosAdminPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
-    const data = { name, role: roles }
+    const data = { name, roles } // corrigido
 
     if (editId) {
       await databases.updateDocument(databaseId, collectionId, editId, data)
@@ -56,7 +56,7 @@ export default function MembrosAdminPage() {
   const handleEdit = (membro: Membro) => {
     setEditId(membro.$id)
     setName(membro.name)
-    setRoles(membro.role)
+    setRoles(membro.roles) // corrigido
   }
 
   const handleDelete = async (id: string) => {
@@ -132,7 +132,7 @@ export default function MembrosAdminPage() {
           {membros.map((membro) => (
             <li key={membro.$id} className="border rounded p-3 flex justify-between items-center">
               <div>
-                <strong>{membro.name}</strong> - {membro.role.map((r) => roleOptions.find(opt => opt.value === r)?.label).join(', ')}
+                <strong>{membro.name}</strong> - {membro.roles.map((r) => roleOptions.find(opt => opt.value === r)?.label).join(', ')}
               </div>
               <div className="flex gap-2">
                 <button
