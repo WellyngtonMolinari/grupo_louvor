@@ -10,7 +10,7 @@ const collectionId = '683a4a00001737acf313'
 interface Membro {
   $id: string
   name: string
-  role: string
+  role: string[]
 }
 
 const roleOptions = [
@@ -27,7 +27,7 @@ const roleOptions = [
 
 export default function MembrosAdminPage() {
   const [name, setName] = useState('')
-  const [role, setRole] = useState('')
+  const [roles, setRoles] = useState<string[]>([])
   const [membros, setMembros] = useState<Membro[]>([])
   const [editId, setEditId] = useState<string | null>(null)
 
@@ -39,7 +39,7 @@ export default function MembrosAdminPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
-    const data = { name, role }
+    const data = { name, role: roles }
 
     if (editId) {
       await databases.updateDocument(databaseId, collectionId, editId, data)
@@ -49,14 +49,14 @@ export default function MembrosAdminPage() {
     }
 
     setName('')
-    setRole('')
+    setRoles([])
     getMembros()
   }
 
   const handleEdit = (membro: Membro) => {
     setEditId(membro.$id)
     setName(membro.name)
-    setRole(membro.role)
+    setRoles(membro.role)
   }
 
   const handleDelete = async (id: string) => {
@@ -84,20 +84,28 @@ export default function MembrosAdminPage() {
           required
         />
 
-        <select
-            value={role}
-            onChange={(e) => setRole(e.target.value)}
-            className="w-full border px-3 py-2 rounded"
-            required
-            >
-            <option value="" disabled>Selecione a função</option>
+        <div className="space-y-2">
+          <label className="block font-medium">Funções</label>
+          <div className="flex flex-wrap gap-2">
             {roleOptions.map((opt) => (
-                <option key={opt.value} value={opt.value}>
+              <label key={opt.value} className="flex items-center gap-1">
+                <input
+                  type="checkbox"
+                  value={opt.value}
+                  checked={roles.includes(opt.value)}
+                  onChange={(e) => {
+                    if (e.target.checked) {
+                      setRoles((prev) => [...prev, opt.value])
+                    } else {
+                      setRoles((prev) => prev.filter((r) => r !== opt.value))
+                    }
+                  }}
+                />
                 {opt.label}
-                </option>
+              </label>
             ))}
-        </select>
-
+          </div>
+        </div>
 
         <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded">
           {editId ? 'Salvar Alterações' : 'Adicionar Membro'}
@@ -109,7 +117,7 @@ export default function MembrosAdminPage() {
             onClick={() => {
               setEditId(null)
               setName('')
-              setRole('')
+              setRoles([])
             }}
             className="ml-2 bg-gray-500 text-white px-4 py-2 rounded"
           >
@@ -124,7 +132,7 @@ export default function MembrosAdminPage() {
           {membros.map((membro) => (
             <li key={membro.$id} className="border rounded p-3 flex justify-between items-center">
               <div>
-                <strong>{membro.name}</strong> - {membro.role}
+                <strong>{membro.name}</strong> - {membro.role.map((r) => roleOptions.find(opt => opt.value === r)?.label).join(', ')}
               </div>
               <div className="flex gap-2">
                 <button
