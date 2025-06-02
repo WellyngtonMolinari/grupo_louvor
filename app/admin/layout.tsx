@@ -1,14 +1,14 @@
 // app/admin/layout.tsx
 
-import '@/app/globals.css'
+import '../../app/globals.css'
 import { Inter } from 'next/font/google'
 import Link from 'next/link'
 
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata = {
-  title: 'Painel Administrativo',
-  description: 'Administração do Grupo de Louvor',
+  title: 'Administração - Grupo de Louvor',
+  description: 'Painel de administração',
 }
 
 export default function AdminLayout({
