@@ -35,7 +35,7 @@ export default function ResumoEscalasPage() {
       const response = await databases.listDocuments(databaseId, escalasCollection, [
         Query.orderDesc('$createdAt'),
       ])
-      setEscalas(response.documents as Escala[])
+      setEscalas(response.documents as unknown as Escala[])
     }
 
     fetchData()
