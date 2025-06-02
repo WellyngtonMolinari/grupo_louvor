@@ -1,4 +1,3 @@
-// app/layout.tsx
 import './globals.css'
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
@@ -27,6 +26,7 @@ export default function RootLayout({
                 <Link href="/musicas" className="text-blue-600 hover:underline">🎵 Músicas</Link>
                 <Link href="/membros" className="text-blue-600 hover:underline">👥 Membros</Link>
                 <Link href="/escalas" className="text-blue-600 hover:underline">📋 Resumo</Link>
+                <Link href="/admin" className="text-red-600 hover:underline">🔒 Admin</Link>
               </nav>
             </div>
           </header>
