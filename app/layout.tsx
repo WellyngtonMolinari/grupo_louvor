@@ -28,20 +28,19 @@ function CommonHeader() {
   )
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
-  const pathname = headers().get('x-invoke-path') || ''
-
+  const headersList = headers()
+  const pathname = headersList.get('x-invoke-path') || '' // <- agora é seguro
   const isAdmin = pathname.startsWith('/admin')
 
   return (
     <html lang="pt-BR">
       <body className={inter.className}>
         <div className="min-h-screen bg-gray-50">
-          {/* Só mostra a header comum se NÃO estiver em /admin */}
           {!isAdmin && <CommonHeader />}
           <main className="max-w-5xl mx-auto px-4">{children}</main>
         </div>
