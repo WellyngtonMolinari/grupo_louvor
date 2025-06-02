@@ -1,72 +1,89 @@
-// app/page.tsx
-import ScheduleCard from '@/components/ScheduleCard'
-import { getSchedules, getMusics, getMembers } from '@/lib/queries'
+'use client'
 
-export default async function HomePage() {
-  const [schedules, musics, members] = await Promise.all([
-    getSchedules(),
-    getMusics(),
-    getMembers(),
-  ])
+import { useEffect, useState } from 'react'
+import { databases } from '@/lib/appwrite'
+import { Query } from 'appwrite'
 
-  // Indexar músicas por ID
-  const musicMap = Object.fromEntries(musics.map((m) => [m.$id, m]))
+const databaseId = '683a470f0024487be249'
+const escalasCollection = '683a4a8300222bee5da5'
 
-  // Indexar membros por ID
-  const memberMap = Object.fromEntries(members.map((m) => [m.$id, m.name]))
+interface Escala {
+  $id: string
+  date: string
+  period: string
+  members: string // JSON
+  songs: string   // JSON
+}
+
+const roleLabels: Record<string, string> = {
+  vocal: '🎤 Vocal',
+  violão: '🎸 Violão',
+  guitarra: '🎸 Guitarra',
+  baixo: '🎸 Baixo',
+  teclado: '🎹 Teclado',
+  bateria: '🥁 Bateria',
+  ministrador: '🙌 Ministrador',
+  devocionador: '🙏 Devocionador',
+  técnico: '🔊 Técnico de som',
+}
+
+export default function ResumoEscalasPage() {
+  const [escalas, setEscalas] = useState<Escala[]>([])
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const response = await databases.listDocuments(databaseId, escalasCollection, [
+        Query.orderDesc('$createdAt'),
+      ])
+      setEscalas(response.documents as Escala[])
+    }
+
+    fetchData()
+  }, [])
 
   return (
-    <main className="p-4 max-w-xl mx-auto">
-      <h1 className="text-2xl font-bold mb-6 text-center">
-        🎶 Escalas de Louvor
-      </h1>
+    <main className="max-w-3xl mx-auto p-4 space-y-6">
+      <h1 className="text-2xl font-bold text-center">📋 Resumo das Escalas</h1>
 
-      {schedules.map((schedule) => {
-        const sessions = ['manha', 'noite'].map((period) => {
-          const musicIds = schedule[`${period}_songs`] || []
-          const musicList = musicIds.map((id: string) => {
-            const music = musicMap[id]
-            return music
-              ? {
-                  title: music.title,
-                  key: music.key,
-                  link: music.link,
-                }
-              : null
-          }).filter(Boolean)
+      {escalas.length === 0 ? (
+        <p className="text-center text-gray-500">Nenhuma escala cadastrada ainda.</p>
+      ) : (
+        <ul className="space-y-4">
+          {escalas.map((escala) => {
+            const members = JSON.parse(escala.members)
+            const songs = JSON.parse(escala.songs)
+            const sortedRoles = Object.keys(roleLabels)
 
-          const memberRoles: Record<string, string[]> = {}
-          const roles = [
-            'vocal',
-            'bateria',
-            'guitarra',
-            'teclado',
-            'violao',
-            'contrabaixo',
-            'ministrador',
-            'devocionador',
-            'tecnico_som',
-          ]
-          roles.forEach((role) => {
-            const ids = schedule[`${period}_${role}`] || []
-            memberRoles[role] = ids.map((id: string) => memberMap[id] || 'desconhecido')
-          })
-
-          return {
-            period,
-            songs: musicList,
-            members: memberRoles,
-          }
-        })
-
-        return (
-          <ScheduleCard
-            key={schedule.$id}
-            date={schedule.date}
-            sessions={sessions}
-          />
-        )
-      })}
+            return (
+              <li key={escala.$id} className="border rounded-lg p-4 shadow-sm bg-white">
+                <div className="font-semibold text-lg">
+                  📅 {new Date(escala.date).toLocaleDateString()} - {escala.period === 'manhã' ? '🌅 Manhã (EBD)' : '🌙 Noite (Culto Adoração)'}
+                </div>
+                <div className="mt-2">
+                  <strong>🎶 Músicas:</strong>
+                  <ul className="list-disc ml-5">
+                    {songs.map((s: string, i: number) => (
+                      <li key={i}>{s}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="mt-3">
+                  <strong>👥 Equipe escalada:</strong>
+                  <ul className="ml-5 mt-1 space-y-1">
+                    {sortedRoles.map((role) =>
+                      members[role] ? (
+                        <li key={role}>
+                          <strong>{roleLabels[role] || role}:</strong> {members[role]}
+                        </li>
+                      ) : null
+                    )}
+                  </ul>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      )}
     </main>
   )
 }
