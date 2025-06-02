@@ -1,3 +1,5 @@
+// app/layout.tsx
+
 import './globals.css'
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
@@ -10,7 +12,11 @@ export const metadata: Metadata = {
   description: 'Painel do Grupo de Louvor',
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
   return (
     <html lang="pt-BR">
       <body className={inter.className}>
@@ -18,11 +24,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <header className="bg-white shadow p-4 mb-6">
             <div className="max-w-6xl mx-auto flex justify-between items-center">
               <h1 className="text-xl font-bold">Grupo Louvor</h1>
-              <nav className="flex gap-4 text-sm">
-                <Link href="/musicas" className="text-blue-600 hover:underline">🎵 Músicas</Link>
-                <Link href="/membros" className="text-blue-600 hover:underline">👥 Membros</Link>
-                <Link href="/escalas" className="text-blue-600 hover:underline">📋 Resumo</Link>
-                <Link href="/admin" className="text-red-600 hover:underline">🔒 Admin</Link>
+              <nav className="flex gap-4">
+                <Link href="/">Resumo</Link>
+                <Link href="/musicas">Músicas</Link>
+                <Link href="/membros">Membros</Link>
               </nav>
             </div>
           </header>
