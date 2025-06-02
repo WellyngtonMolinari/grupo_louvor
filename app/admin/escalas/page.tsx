@@ -54,9 +54,9 @@ export default function EscalasAdminPage() {
       databases.listDocuments(databaseId, '683a4a00001737acf313'),
       databases.listDocuments(databaseId, '683a47460009c3f3aaba'),
     ])
-    setEscalas(resEscalas.documents as Escala[])
-    setMembros(resMembros.documents as Membro[])
-    setMusicas(resMusicas.documents as Musica[])
+    setEscalas(resEscalas.documents as unknown as Escala[])
+    setMembros(resMembros.documents as unknown as Membro[])
+    setMusicas(resMusicas.documents as unknown as Musica[])
   }
 
   const handleCheckboxChange = (value: string, list: string[], setList: (val: string[]) => void) => {
