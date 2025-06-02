@@ -5,11 +5,7 @@ export const metadata: Metadata = {
   title: 'Painel Administrativo',
 }
 
-export default function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white shadow p-4 mb-6">
