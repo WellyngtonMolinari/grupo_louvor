@@ -3,8 +3,6 @@ import './globals.css'
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import Link from 'next/link'
-import './globals.css'
-
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -25,11 +23,10 @@ export default function RootLayout({
           <header className="bg-white shadow p-4 mb-6">
             <div className="max-w-6xl mx-auto flex justify-between items-center">
               <h1 className="text-xl font-bold">Grupo Louvor</h1>
-              <nav className="flex gap-4">
-                <Link href="/admin" className="text-blue-600 hover:underline">Dashboard</Link>
-                <Link href="/admin/membros" className="text-blue-600 hover:underline">Membros</Link>
-                <Link href="/admin/musicas" className="text-blue-600 hover:underline">Músicas</Link>
-                <Link href="/admin/escalas" className="text-blue-600 hover:underline">Escalas</Link>
+              <nav className="flex gap-4 text-sm">
+                <Link href="/musicas" className="text-blue-600 hover:underline">🎵 Músicas</Link>
+                <Link href="/membros" className="text-blue-600 hover:underline">👥 Membros</Link>
+                <Link href="/escalas" className="text-blue-600 hover:underline">📋 Resumo</Link>
               </nav>
             </div>
           </header>
