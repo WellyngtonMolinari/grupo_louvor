@@ -1,14 +1,5 @@
-// app/admin/layout.tsx
-import '@/app/globals.css'
-import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
-import Link from 'next/link'
-
-const inter = Inter({ subsets: ['latin'] })
-
-export const metadata: Metadata = {
-  title: 'Admin - Grupo de Louvor',
-  description: 'Painel de Administração do Grupo de Louvor',
+export const metadata = {
+  title: 'Painel Administrativo',
 }
 
 export default function AdminLayout({
@@ -18,16 +9,16 @@ export default function AdminLayout({
 }) {
   return (
     <html lang="pt-BR">
-      <body className={inter.className}>
+      <body>
         <div className="min-h-screen bg-gray-50">
           <header className="bg-white shadow p-4 mb-6">
             <div className="max-w-6xl mx-auto flex justify-between items-center">
-              <h1 className="text-xl font-bold">Painel Admin</h1>
-              <nav className="flex gap-4 text-sm">
-                <Link href="/admin" className="text-blue-600 hover:underline">🏠 Dashboard</Link>
-                <Link href="/admin/membros" className="text-blue-600 hover:underline">👥 Membros</Link>
-                <Link href="/admin/musicas" className="text-blue-600 hover:underline">🎵 Músicas</Link>
-                <Link href="/admin/escalas" className="text-blue-600 hover:underline">📋 Escalas</Link>
+              <h1 className="text-xl font-bold">Administração</h1>
+              <nav className="flex gap-4">
+                <a href="/admin">Dashboard</a>
+                <a href="/admin/membros">Membros</a>
+                <a href="/admin/musicas">Músicas</a>
+                <a href="/admin/escalas">Escalas</a>
               </nav>
             </div>
           </header>
