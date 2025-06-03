@@ -3,11 +3,22 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
+// Definindo os tipos de ícones permitidos
+type IconName = 'home' | 'users' | 'music' | 'calendar';
+
+// Definindo o tipo para os itens de navegação
+type NavItem = {
+  href: string;
+  label: string;
+  icon: IconName; // Garantindo que icon seja do tipo IconName
+};
+
 // Componente de navegação que usa o hook usePathname (deve ser client component)
 export default function ClientNavBar() {
   const pathname = usePathname();
   
-  const navItems = [
+  // Definindo o array com tipagem explícita
+  const navItems: NavItem[] = [
     { href: '/admin', label: 'Dashboard', icon: 'home' },
     { href: '/admin/membros', label: 'Membros', icon: 'users' },
     { href: '/admin/musicas', label: 'Músicas', icon: 'music' },
@@ -43,9 +54,6 @@ export default function ClientNavBar() {
     </nav>
   );
 }
-
-// Definindo os tipos de ícones permitidos
-type IconName = 'home' | 'users' | 'music' | 'calendar';
 
 // Componente simples para ícones com tipagem adequada
 function Icon({ name, className = "" }: { name: IconName; className?: string }) {
