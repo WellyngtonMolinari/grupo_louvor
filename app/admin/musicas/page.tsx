@@ -260,83 +260,33 @@ export default function MusicasAdminPage() {
             </div>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* Tom - obrigatório */}
-            <div>
-              <label htmlFor="key" className="block text-sm font-medium text-gray-700 mb-1">
-                Tom <span className="text-red-500">*</span>
-              </label>
-              <select
-                id="key"
-                value={key}
-                onChange={(e) => setKey(e.target.value)}
-                className="w-full border border-gray-300 px-3 py-2 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 bg-white"
-                required
-                disabled={isLoading}
-              >
-                <option value="">Selecione o tom</option>
-                <option value="C">C (Dó)</option>
-                <option value="C#">C# (Dó#)</option>
-                <option value="D">D (Ré)</option>
-                <option value="D#">D# (Ré#)</option>
-                <option value="E">E (Mi)</option>
-                <option value="F">F (Fá)</option>
-                <option value="F#">F# (Fá#)</option>
-                <option value="G">G (Sol)</option>
-                <option value="G#">G# (Sol#)</option>
-                <option value="A">A (Lá)</option>
-                <option value="A#">A# (Lá#)</option>
-                <option value="B">B (Si)</option>
-                <option value="Cm">Cm (Dó menor)</option>
-                <option value="C#m">C#m (Dó# menor)</option>
-                <option value="Dm">Dm (Ré menor)</option>
-                <option value="D#m">D#m (Ré# menor)</option>
-                <option value="Em">Em (Mi menor)</option>
-                <option value="Fm">Fm (Fá menor)</option>
-                <option value="F#m">F#m (Fá# menor)</option>
-                <option value="Gm">Gm (Sol menor)</option>
-                <option value="G#m">G#m (Sol# menor)</option>
-                <option value="Am">Am (Lá menor)</option>
-                <option value="A#m">A#m (Lá# menor)</option>
-                <option value="Bm">Bm (Si menor)</option>
-              </select>
-            </div>
-            
-            {/* BPM - opcional */}
-            <div>
-              <label htmlFor="bpm" className="block text-sm font-medium text-gray-700 mb-1">
-                BPM
-              </label>
-              <input
-                id="bpm"
-                type="number"
-                placeholder="Batidas por minuto"
-                value={bpm === undefined ? '' : bpm}
-                onChange={(e) => setBpm(e.target.value ? parseInt(e.target.value) : undefined)}
-                min="40"
-                max="240"
-                className="w-full border border-gray-300 px-3 py-2 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
-                disabled={isLoading}
-              />
-            </div>
-            
-            {/* Capotraste - opcional */}
-            <div>
-              <label htmlFor="capo" className="block text-sm font-medium text-gray-700 mb-1">
-                Capotraste
-              </label>
-              <input
-                id="capo"
-                type="number"
-                placeholder="Casa do capotraste"
-                value={capo === undefined ? '' : capo}
-                onChange={(e) => setCapo(e.target.value ? parseInt(e.target.value) : undefined)}
-                min="0"
-                max="12"
-                className="w-full border border-gray-300 px-3 py-2 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
-                disabled={isLoading}
-              />
-            </div>
+          {/* Tom - obrigatório */}
+          <div>
+            <label htmlFor="key" className="block text-sm font-medium text-gray-700 mb-1">
+              Tom <span className="text-red-500">*</span>
+            </label>
+            <select
+              id="key"
+              value={key}
+              onChange={(e) => setKey(e.target.value)}
+              className="w-full border border-gray-300 px-3 py-2 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 bg-white"
+              required
+              disabled={isLoading}
+            >
+              <option value="">Selecione o tom</option>
+              <option value="C">C (Dó)</option>
+              <option value="C#">C# (Dó#)</option>
+              <option value="D">D (Ré)</option>
+              <option value="D#">D# (Ré#)</option>
+              <option value="E">E (Mi)</option>
+              <option value="F">F (Fá)</option>
+              <option value="F#">F# (Fá#)</option>
+              <option value="G">G (Sol)</option>
+              <option value="G#">G# (Sol#)</option>
+              <option value="A">A (Lá)</option>
+              <option value="A#">A# (Lá#)</option>
+              <option value="B">B (Si)</option>
+            </select>
           </div>
           
           {/* Link - opcional */}
@@ -374,6 +324,45 @@ export default function MusicasAdminPage() {
           
           {showAdvancedFields && (
             <>
+              {/* Campos extras agora incluem BPM e Capo */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* BPM - opcional */}
+                <div>
+                  <label htmlFor="bpm" className="block text-sm font-medium text-gray-700 mb-1">
+                    BPM
+                  </label>
+                  <input
+                    id="bpm"
+                    type="number"
+                    placeholder="Batidas por minuto"
+                    value={bpm === undefined ? '' : bpm}
+                    onChange={(e) => setBpm(e.target.value ? parseInt(e.target.value) : undefined)}
+                    min="40"
+                    max="240"
+                    className="w-full border border-gray-300 px-3 py-2 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
+                    disabled={isLoading}
+                  />
+                </div>
+                
+                {/* Capotraste - opcional */}
+                <div>
+                  <label htmlFor="capo" className="block text-sm font-medium text-gray-700 mb-1">
+                    Capotraste
+                  </label>
+                  <input
+                    id="capo"
+                    type="number"
+                    placeholder="Casa do capotraste"
+                    value={capo === undefined ? '' : capo}
+                    onChange={(e) => setCapo(e.target.value ? parseInt(e.target.value) : undefined)}
+                    min="0"
+                    max="12"
+                    className="w-full border border-gray-300 px-3 py-2 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
+                    disabled={isLoading}
+                  />
+                </div>
+              </div>
+              
               {/* Letra - opcional */}
               <div>
                 <label htmlFor="lyrics" className="block text-sm font-medium text-gray-700 mb-1">
@@ -447,17 +436,17 @@ export default function MusicasAdminPage() {
       </div>
 
       <div className="bg-white shadow-sm rounded-lg p-6">
-        <div className="flex justify-between items-center mb-6">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
           <h2 className="text-xl font-semibold">🎶 Músicas Cadastradas</h2>
           
           {/* Campo de busca */}
-          <div className="relative">
+          <div className="relative w-full sm:w-auto">
             <input
               type="text"
               placeholder="Buscar música ou artista..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full md:w-64 border border-gray-300 pl-9 pr-3 py-2 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
+              className="w-full sm:w-64 border border-gray-300 pl-9 pr-3 py-2 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
             />
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
               <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -481,25 +470,24 @@ export default function MusicasAdminPage() {
               
               return (
                 <div key={musica.$id} className="border border-gray-200 rounded-lg p-6 bg-white shadow-sm">
-                  <div className="flex flex-wrap justify-between items-start gap-3 mb-4">
+                  <div className="flex flex-col gap-4">
                     <div>
                       <h3 className="text-xl font-semibold text-gray-800">{musica.title}</h3>
                       <div className="text-md text-gray-600 mt-1">
                         {musica.artist && <span className="mr-4">🎤 {musica.artist}</span>}
                         <span className="mr-4">🎵 Tom: {musica.key}</span>
-                        {musica.bpm && <span className="mr-4">⏱️ {musica.bpm} BPM</span>}
-                        {musica.capo !== undefined && musica.capo > 0 && <span>🎸 Capo: {musica.capo}</span>}
                       </div>
                     </div>
                     
-                    <div className="flex gap-2">
+                    {/* Botões em disposição vertical no mobile, horizontal no desktop */}
+                    <div className="flex flex-col sm:flex-row gap-2">
                       {/* Link para ouvir a música */}
                       {musica.link && (
                         <a 
                           href={musica.link} 
                           target="_blank" 
                           rel="noopener noreferrer"
-                          className={`inline-flex items-center px-3 py-1 rounded-full ${
+                          className={`inline-flex items-center justify-center px-3 py-1 rounded-full ${
                             linkInfo.type === 'youtube' 
                               ? 'bg-red-100 text-red-800 hover:bg-red-200' 
                               : linkInfo.type === 'spotify'
@@ -537,7 +525,7 @@ export default function MusicasAdminPage() {
                       {/* Botão para futura página de visualização */}
                       <Link 
                         href={`/musicas/${slug}`} // Caminho para página exclusiva
-                        className="bg-blue-100 text-blue-700 hover:bg-blue-200 px-3 py-1 rounded-full text-sm font-medium flex items-center"
+                        className="inline-flex items-center justify-center bg-blue-100 text-blue-700 hover:bg-blue-200 px-3 py-1 rounded-full text-sm font-medium"
                       >
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -548,7 +536,7 @@ export default function MusicasAdminPage() {
                       
                       <button
                         onClick={() => handleEdit(musica)}
-                        className="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded-full text-sm font-medium flex items-center"
+                        className="inline-flex items-center justify-center bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded-full text-sm font-medium"
                       >
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -558,7 +546,7 @@ export default function MusicasAdminPage() {
                       
                       <button
                         onClick={() => handleDelete(musica.$id)}
-                        className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-full text-sm font-medium flex items-center"
+                        className="inline-flex items-center justify-center bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-full text-sm font-medium"
                       >
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -574,6 +562,18 @@ export default function MusicasAdminPage() {
                       Mostrar detalhes
                     </summary>
                     <div className="mt-4 space-y-4 pl-3 border-l-2 border-gray-200">
+                      {/* Informações extras */}
+                      {(musica.bpm !== undefined || (musica.capo !== undefined && musica.capo > 0)) && (
+                        <div className="flex flex-wrap gap-3 text-sm text-gray-600">
+                          {musica.bpm !== undefined && (
+                            <span className="bg-gray-100 px-2 py-1 rounded">⏱️ {musica.bpm} BPM</span>
+                          )}
+                          {musica.capo !== undefined && musica.capo > 0 && (
+                            <span className="bg-gray-100 px-2 py-1 rounded">🎸 Capo: {musica.capo} casa</span>
+                          )}
+                        </div>
+                      )}
+                      
                       {musica.lyrics && (
                         <div>
                           <h4 className="text-sm font-medium text-gray-700">Letra:</h4>
@@ -595,7 +595,7 @@ export default function MusicasAdminPage() {
                         </div>
                       )}
                       
-                      {!musica.lyrics && !musica.chords && !musica.notes && (
+                      {!musica.lyrics && !musica.chords && !musica.notes && !musica.bpm && !(musica.capo !== undefined && musica.capo > 0) && (
                         <p className="text-sm text-gray-500 italic p-4">Nenhum detalhe adicional disponível.</p>
                       )}
                     </div>

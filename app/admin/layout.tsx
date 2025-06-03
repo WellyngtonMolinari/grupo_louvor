@@ -26,10 +26,10 @@ export default function AdminLayout({
                 <circle cx="6" cy="18" r="3"></circle>
                 <circle cx="18" cy="16" r="3"></circle>
               </svg>
-              <h1 className="text-2xl font-bold tracking-tight">Grupo de Louvor</h1>
+              <h1 className="text-2xl font-bold tracking-tight">IPI Jac Louvor</h1>
             </div>
             <div className="text-sm bg-blue-600 px-3 py-1 rounded-full font-medium">
-              Painel Administrativo
+              ADMINISTRADOR
             </div>
           </div>
           
@@ -46,7 +46,10 @@ export default function AdminLayout({
       
       <footer className="bg-gray-800 text-gray-300 py-4 mt-auto">
         <div className="max-w-7xl mx-auto px-6 text-center text-sm">
-          &copy; {new Date().getFullYear()} Grupo de Louvor - Painel Administrativo
+          <p className="italic mb-2">&ldquo;Cantarei ao Senhor enquanto viver, louvarei meu Deus até meu último suspiro.&rdquo; Salmos 104:33</p>
+          &copy; {new Date().getFullYear()} IPI Jac Louvor 
+
+
         </div>
       </footer>
     </div>
