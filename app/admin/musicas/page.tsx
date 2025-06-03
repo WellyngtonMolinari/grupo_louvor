@@ -61,6 +61,18 @@ function detectLinkType(url: string): { type: 'youtube' | 'spotify' | 'other', i
   return { type: 'other', id: null };
 }
 
+// Função para criar slug a partir do título
+function createSlug(title: string): string {
+  return title
+    .toLowerCase()
+    .normalize('NFD') // Normaliza caracteres acentuados
+    .replace(/[\u0300-\u036f]/g, '') // Remove acentos
+    .replace(/[^\w\s-]/g, '') // Remove caracteres especiais
+    .replace(/\s+/g, '-') // Substitui espaços por hífens
+    .replace(/--+/g, '-') // Remove hífens duplicados
+    .trim(); // Remove espaços no início e fim
+}
+
 export default function MusicasAdminPage() {
   const [title, setTitle] = useState('')
   const [artist, setArtist] = useState('')
@@ -128,7 +140,7 @@ export default function MusicasAdminPage() {
       getMusicas()
     } catch (err) {
       console.error("Erro ao salvar música:", err)
-      setError("Falha ao salvar a música. Verifique os dados e tente novamente.")
+      setError("Falha ao salvar a música. Verifique se todos os campos necessários existem no banco de dados (title, key, artist, link, lyrics, chords, bpm, capo, notes).")
     } finally {
       setIsLoading(false);
     }
@@ -197,7 +209,7 @@ export default function MusicasAdminPage() {
   }, [])
 
   return (
-    <main className="p-4 md:p-6 max-w-4xl mx-auto space-y-8">
+    <main className="p-4 md:p-6 max-w-5xl mx-auto space-y-8">
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-bold text-gray-800">🎵 Gerenciar Músicas</h1>
         <div className="text-sm text-gray-500">{musicas.length} músicas cadastradas</div>
@@ -435,8 +447,8 @@ export default function MusicasAdminPage() {
       </div>
 
       <div className="bg-white shadow-sm rounded-lg p-6">
-        <div className="flex justify-between items-center mb-4">
-          <h2 className="text-lg font-semibold">🎶 Músicas Cadastradas</h2>
+        <div className="flex justify-between items-center mb-6">
+          <h2 className="text-xl font-semibold">🎶 Músicas Cadastradas</h2>
           
           {/* Campo de busca */}
           <div className="relative">
@@ -456,35 +468,76 @@ export default function MusicasAdminPage() {
         </div>
         
         {isLoading && musicas.length === 0 ? (
-          <div className="text-center py-8 text-gray-500">Carregando músicas...</div>
+          <div className="text-center py-12 text-gray-500">Carregando músicas...</div>
         ) : filteredMusicas.length === 0 ? (
-          <div className="text-center py-8 text-gray-500">
+          <div className="text-center py-12 text-gray-500">
             {searchTerm ? 'Nenhuma música encontrada para esta busca.' : 'Nenhuma música cadastrada ainda.'}
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-6">
             {filteredMusicas.map((musica) => {
               const linkInfo = detectLinkType(musica.link || '');
+              const slug = createSlug(musica.title);
               
               return (
-                <div key={musica.$id} className="border border-gray-200 rounded-lg p-4 bg-white shadow-sm">
-                  <div className="flex flex-wrap justify-between items-start gap-2">
+                <div key={musica.$id} className="border border-gray-200 rounded-lg p-6 bg-white shadow-sm">
+                  <div className="flex flex-wrap justify-between items-start gap-3 mb-4">
                     <div>
-                      <h3 className="text-lg font-semibold text-gray-800">{musica.title}</h3>
-                      <div className="text-sm text-gray-600">
-                        {musica.artist && <span className="mr-3">🎤 {musica.artist}</span>}
-                        <span className="mr-3">🎵 Tom: {musica.key}</span>
-                        {musica.bpm && <span className="mr-3">⏱️ {musica.bpm} BPM</span>}
+                      <h3 className="text-xl font-semibold text-gray-800">{musica.title}</h3>
+                      <div className="text-md text-gray-600 mt-1">
+                        {musica.artist && <span className="mr-4">🎤 {musica.artist}</span>}
+                        <span className="mr-4">🎵 Tom: {musica.key}</span>
+                        {musica.bpm && <span className="mr-4">⏱️ {musica.bpm} BPM</span>}
                         {musica.capo !== undefined && musica.capo > 0 && <span>🎸 Capo: {musica.capo}</span>}
                       </div>
                     </div>
                     
                     <div className="flex gap-2">
+                      {/* Link para ouvir a música */}
+                      {musica.link && (
+                        <a 
+                          href={musica.link} 
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          className={`inline-flex items-center px-3 py-1 rounded-full ${
+                            linkInfo.type === 'youtube' 
+                              ? 'bg-red-100 text-red-800 hover:bg-red-200' 
+                              : linkInfo.type === 'spotify'
+                              ? 'bg-green-100 text-green-800 hover:bg-green-200'
+                              : 'bg-blue-100 text-blue-800 hover:bg-blue-200'
+                          }`}
+                        >
+                          {linkInfo.type === 'youtube' ? (
+                            <>
+                              <svg className="h-4 w-4 mr-1" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/>
+                              </svg>
+                              YouTube
+                            </>
+                          ) : linkInfo.type === 'spotify' ? (
+                            <>
+                              <svg className="h-4 w-4 mr-1" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
+                              </svg>
+                              Spotify
+                            </>
+                          ) : (
+                            <>
+                              <svg className="h-4 w-4 mr-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                                <polyline points="15 3 21 3 21 9"></polyline>
+                                <line x1="10" y1="14" x2="21" y2="3"></line>
+                              </svg>
+                              Link
+                            </>
+                          )}
+                        </a>
+                      )}
+                      
                       {/* Botão para futura página de visualização */}
                       <Link 
-                        href={`#/musicas/${musica.$id}`} // Placeholder para futura implementação
-                        className="bg-blue-100 text-blue-700 hover:bg-blue-200 px-3 py-1 rounded text-xs font-medium flex items-center"
-                        onClick={(e) => e.preventDefault()} // Prevenir navegação até implementação
+                        href={`/musicas/${slug}`} // Caminho para página exclusiva
+                        className="bg-blue-100 text-blue-700 hover:bg-blue-200 px-3 py-1 rounded-full text-sm font-medium flex items-center"
                       >
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -495,7 +548,7 @@ export default function MusicasAdminPage() {
                       
                       <button
                         onClick={() => handleEdit(musica)}
-                        className="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded text-xs font-medium flex items-center"
+                        className="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded-full text-sm font-medium flex items-center"
                       >
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -505,7 +558,7 @@ export default function MusicasAdminPage() {
                       
                       <button
                         onClick={() => handleDelete(musica.$id)}
-                        className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-xs font-medium flex items-center"
+                        className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-full text-sm font-medium flex items-center"
                       >
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -515,93 +568,35 @@ export default function MusicasAdminPage() {
                     </div>
                   </div>
                   
-                  {/* Link formatado */}
-                  {musica.link && (
-                    <div className="mt-3">
-                      {linkInfo.type === 'youtube' && linkInfo.id ? (
-                        <div className="flex flex-col sm:flex-row items-start gap-3">
-                          <div className="w-full sm:w-48 h-24 bg-gray-100 rounded overflow-hidden">
-                            <a href={musica.link} target="_blank" rel="noopener noreferrer" className="block w-full h-full relative">
-                              <img 
-                                src={`https://img.youtube.com/vi/${linkInfo.id}/mqdefault.jpg`} 
-                                alt="Miniatura do YouTube" 
-                                className="w-full h-full object-cover"
-                              />
-                              <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-20 hover:bg-opacity-30 transition-opacity">
-                                <div className="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center">
-                                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-white" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clipRule="evenodd" />
-                                  </svg>
-                                </div>
-                              </div>
-                            </a>
-                          </div>
-                          <div>
-                            <a 
-                              href={musica.link} 
-                              target="_blank" 
-                              rel="noopener noreferrer"
-                              className="text-blue-600 hover:text-blue-800 font-medium"
-                            >
-                              Assistir no YouTube
-                            </a>
-                            <p className="text-xs text-gray-500 mt-1">Clique para abrir o vídeo em uma nova aba</p>
-                          </div>
-                        </div>
-                      ) : linkInfo.type === 'spotify' ? (
-                        <a 
-                          href={musica.link} 
-                          target="_blank" 
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center px-3 py-1 rounded-full bg-green-100 text-green-800 hover:bg-green-200"
-                        >
-                          <svg className="h-4 w-4 mr-1" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
-                          </svg>
-                          Ouvir no Spotify
-                        </a>
-                      ) : (
-                        <a 
-                          href={musica.link} 
-                          target="_blank" 
-                          rel="noopener noreferrer"
-                          className="text-blue-600 hover:underline"
-                        >
-                          {musica.link}
-                        </a>
-                      )}
-                    </div>
-                  )}
-                  
                   {/* Conteúdo colapsável */}
-                  <details className="mt-3">
-                    <summary className="cursor-pointer text-sm font-medium text-gray-700 hover:text-gray-900">
+                  <details className="mt-4">
+                    <summary className="cursor-pointer text-sm font-medium text-gray-700 hover:text-gray-900 p-2 bg-gray-50 rounded">
                       Mostrar detalhes
                     </summary>
-                    <div className="mt-3 space-y-3 pl-2 border-l-2 border-gray-200">
+                    <div className="mt-4 space-y-4 pl-3 border-l-2 border-gray-200">
                       {musica.lyrics && (
                         <div>
                           <h4 className="text-sm font-medium text-gray-700">Letra:</h4>
-                          <pre className="mt-1 bg-gray-50 p-3 text-sm whitespace-pre-wrap rounded border border-gray-200 max-h-60 overflow-y-auto font-mono">{musica.lyrics}</pre>
+                          <pre className="mt-2 bg-gray-50 p-4 text-sm whitespace-pre-wrap rounded border border-gray-200 max-h-80 overflow-y-auto font-mono">{musica.lyrics}</pre>
                         </div>
                       )}
                       
                       {musica.chords && (
                         <div>
                           <h4 className="text-sm font-medium text-gray-700">Cifras:</h4>
-                          <pre className="mt-1 bg-gray-50 p-3 text-sm whitespace-pre-wrap rounded border border-gray-200 max-h-60 overflow-y-auto font-mono">{musica.chords}</pre>
+                          <pre className="mt-2 bg-gray-50 p-4 text-sm whitespace-pre-wrap rounded border border-gray-200 max-h-80 overflow-y-auto font-mono">{musica.chords}</pre>
                         </div>
                       )}
                       
                       {musica.notes && (
                         <div>
                           <h4 className="text-sm font-medium text-gray-700">Observações:</h4>
-                          <p className="mt-1 text-sm text-gray-600">{musica.notes}</p>
+                          <p className="mt-2 text-sm text-gray-600 bg-gray-50 p-4 rounded border border-gray-200">{musica.notes}</p>
                         </div>
                       )}
                       
                       {!musica.lyrics && !musica.chords && !musica.notes && (
-                        <p className="text-sm text-gray-500 italic">Nenhum detalhe adicional disponível.</p>
+                        <p className="text-sm text-gray-500 italic p-4">Nenhum detalhe adicional disponível.</p>
                       )}
                     </div>
                   </details>
