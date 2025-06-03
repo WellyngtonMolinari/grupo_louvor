@@ -329,7 +329,7 @@ export default function MusicasAdminPage() {
                 {/* BPM - opcional */}
                 <div>
                   <label htmlFor="bpm" className="block text-sm font-medium text-gray-700 mb-1">
-                    BPM
+                    BPM (opcional)
                   </label>
                   <input
                     id="bpm"
@@ -347,7 +347,7 @@ export default function MusicasAdminPage() {
                 {/* Capotraste - opcional */}
                 <div>
                   <label htmlFor="capo" className="block text-sm font-medium text-gray-700 mb-1">
-                    Capotraste
+                    Capotraste (nº casa - opcional)
                   </label>
                   <input
                     id="capo"
@@ -366,7 +366,7 @@ export default function MusicasAdminPage() {
               {/* Letra - opcional */}
               <div>
                 <label htmlFor="lyrics" className="block text-sm font-medium text-gray-700 mb-1">
-                  Letra da música
+                  Letra da música (opcional)
                 </label>
                 <textarea
                   id="lyrics"
@@ -382,7 +382,7 @@ export default function MusicasAdminPage() {
               {/* Cifras - opcional */}
               <div>
                 <label htmlFor="chords" className="block text-sm font-medium text-gray-700 mb-1">
-                  Cifras (Acordes)
+                  Cifras (opcional)
                 </label>
                 <textarea
                   id="chords"
@@ -398,7 +398,7 @@ export default function MusicasAdminPage() {
               {/* Observações - opcional */}
               <div>
                 <label htmlFor="notes" className="block text-sm font-medium text-gray-700 mb-1">
-                  Observações
+                  Observações (opcional)
                 </label>
                 <textarea
                   id="notes"
