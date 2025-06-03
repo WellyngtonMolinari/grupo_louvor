@@ -42,7 +42,7 @@ const roleLabels: Record<string, string> = {
   técnico: '🔊 Técnico de som',
 }
 
-// Helper function for safe JSON parsing
+// Helper function for safe JSON parsing with TypeScript type assertion
 function safeJsonParse<T>(jsonString: string | null | undefined, defaultValue: T): T {
   if (jsonString == null) {
     return defaultValue;
@@ -52,12 +52,16 @@ function safeJsonParse<T>(jsonString: string | null | undefined, defaultValue: T
     // Basic check if the parsed type matches the expected structure (object or array)
     if (typeof defaultValue === 'object' && defaultValue !== null) {
         if (Array.isArray(defaultValue) && Array.isArray(parsed)) {
-            return parsed;
+            // Assert that the parsed array matches the expected generic type T
+            return parsed as T;
         } else if (!Array.isArray(defaultValue) && typeof parsed === 'object' && parsed !== null) {
-            return parsed;
+            // Assert that the parsed object matches the expected generic type T
+            return parsed as T;
         }
     }
-    return defaultValue; // Return default if structure mismatch or not object/array
+    // If the structure doesn't match (e.g., expected array, got object), return default
+    console.warn("Parsed JSON structure mismatch or not object/array, returning default value.", "String:", jsonString);
+    return defaultValue;
   } catch (e) {
     console.error("Failed to parse JSON:", e, "String:", jsonString);
     return defaultValue;
