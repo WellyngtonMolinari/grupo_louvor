@@ -44,8 +44,11 @@ export default function ClientNavBar() {
   );
 }
 
-// Componente simples para ícones
-function Icon({ name, className = "" }) {
+// Definindo os tipos de ícones permitidos
+type IconName = 'home' | 'users' | 'music' | 'calendar';
+
+// Componente simples para ícones com tipagem adequada
+function Icon({ name, className = "" }: { name: IconName; className?: string }) {
   const icons = {
     home: (
       <svg xmlns="http://www.w3.org/2000/svg" className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
