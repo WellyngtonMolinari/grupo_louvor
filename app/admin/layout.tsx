@@ -2,7 +2,6 @@
 import '../../app/globals.css'
 import { Inter } from 'next/font/google'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -11,92 +10,7 @@ export const metadata = {
   description: 'Painel de administração para gerenciamento do Grupo de Louvor',
 }
 
-export default function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
-  return (
-    <div className={`min-h-screen bg-gray-100 ${inter.className}`}>
-      <header className="bg-gradient-to-r from-blue-700 to-indigo-800 text-white shadow-md">
-        <div className="max-w-7xl mx-auto">
-          {/* Logo e título principal */}
-          <div className="py-4 px-6 flex items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M9 18V5l12-2v13"></path>
-                <circle cx="6" cy="18" r="3"></circle>
-                <circle cx="18" cy="16" r="3"></circle>
-              </svg>
-              <h1 className="text-2xl font-bold tracking-tight">Grupo de Louvor</h1>
-            </div>
-            <div className="text-sm bg-blue-600 px-3 py-1 rounded-full font-medium">
-              Painel Administrativo
-            </div>
-          </div>
-          
-          {/* Navegação principal */}
-          <NavBar />
-        </div>
-      </header>
-      
-      <main className="max-w-7xl mx-auto px-4 py-8">
-        <div className="bg-white rounded-lg shadow-sm p-6">
-          {children}
-        </div>
-      </main>
-      
-      <footer className="bg-gray-800 text-gray-300 py-4 mt-auto">
-        <div className="max-w-7xl mx-auto px-6 text-center text-sm">
-          &copy; {new Date().getFullYear()} Grupo de Louvor - Painel Administrativo
-        </div>
-      </footer>
-    </div>
-  )
-}
-
-// Componente de navegação separado para usar o hook usePathname
-function NavBar() {
-  const pathname = usePathname();
-  
-  const navItems = [
-    { href: '/admin', label: 'Dashboard', icon: 'home' },
-    { href: '/admin/membros', label: 'Membros', icon: 'users' },
-    { href: '/admin/musicas', label: 'Músicas', icon: 'music' },
-    { href: '/admin/escalas', label: 'Escalas', icon: 'calendar' },
-  ];
-  
-  return (
-    <nav className="flex border-t border-blue-600">
-      <div className="max-w-7xl mx-auto px-4 w-full">
-        <div className="flex overflow-x-auto py-2 space-x-1 md:space-x-4">
-          {navItems.map((item) => {
-            const isActive = pathname === item.href || 
-                            (item.href !== '/admin' && pathname?.startsWith(item.href));
-            
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`
-                  flex items-center px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap transition-colors
-                  ${isActive 
-                    ? 'bg-white text-blue-700 shadow-sm' 
-                    : 'text-blue-100 hover:bg-blue-600 hover:text-white'}
-                `}
-              >
-                <Icon name={item.icon} className="mr-1.5 h-5 w-5" />
-                {item.label}
-              </Link>
-            );
-          })}
-        </div>
-      </div>
-    </nav>
-  );
-}
-
-// Componente simples para ícones
+// Componente de ícones
 function Icon({ name, className = "" }) {
   const icons = {
     home: (
@@ -132,3 +46,50 @@ function Icon({ name, className = "" }) {
 
   return icons[name] || null;
 }
+
+export default function AdminLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  return (
+    <div className={`min-h-screen bg-gray-100 ${inter.className}`}>
+      <header className="bg-gradient-to-r from-blue-700 to-indigo-800 text-white shadow-md">
+        <div className="max-w-7xl mx-auto">
+          {/* Logo e título principal */}
+          <div className="py-4 px-6 flex items-center justify-between">
+            <div className="flex items-center space-x-2">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M9 18V5l12-2v13"></path>
+                <circle cx="6" cy="18" r="3"></circle>
+                <circle cx="18" cy="16" r="3"></circle>
+              </svg>
+              <h1 className="text-2xl font-bold tracking-tight">Grupo de Louvor</h1>
+            </div>
+            <div className="text-sm bg-blue-600 px-3 py-1 rounded-full font-medium">
+              Painel Administrativo
+            </div>
+          </div>
+          
+          {/* Navegação principal */}
+          <ClientNavBar />
+        </div>
+      </header>
+      
+      <main className="max-w-7xl mx-auto px-4 py-8">
+        <div className="bg-white rounded-lg shadow-sm p-6">
+          {children}
+        </div>
+      </main>
+      
+      <footer className="bg-gray-800 text-gray-300 py-4 mt-auto">
+        <div className="max-w-7xl mx-auto px-6 text-center text-sm">
+          &copy; {new Date().getFullYear()} Grupo de Louvor - Painel Administrativo
+        </div>
+      </footer>
+    </div>
+  )
+}
+
+// Importamos o componente de navegação do cliente de um arquivo separado
+import ClientNavBar from './client-components'
