@@ -102,7 +102,7 @@ export default function EscalasAdminPage() {
 
     // Filter out roles with empty member arrays before saving
     const membersToSave = Object.entries(selectedMembersByRole)
-      .filter(([_, members]) => members.length > 0)
+      .filter(([, members]) => members.length > 0)
       .reduce((acc, [role, members]) => {
         acc[role] = members
         return acc
