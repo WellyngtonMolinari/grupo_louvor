@@ -54,7 +54,7 @@ export default function MembrosUsuarioPage() {
 
               {/* Futuras estatísticas */}
               <div className="mt-2 text-sm text-gray-500 italic">
-                Estatísticas em breve: escalado como vocal, ministrador, etc.
+                Estatísticas em breve...
               </div>
             </li>
           ))}

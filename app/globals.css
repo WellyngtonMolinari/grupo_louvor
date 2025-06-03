@@ -113,9 +113,18 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring/50 transition-all duration-300 ease-in-out;
   }
   body {
     @apply bg-background text-foreground;
+  }
+  button, a, input, select, textarea {
+    @apply transition-transform duration-200 ease-in-out;
+  }
+  button:hover, a:hover {
+    @apply scale-[1.02];
+  }
+  .card {
+    @apply transition-shadow duration-300 ease-in-out hover:shadow-xl hover:scale-[1.01];
   }
 }
