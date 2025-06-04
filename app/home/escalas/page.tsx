@@ -152,17 +152,18 @@ export default function ResumoEscalasPage() {
   // Renderizar esqueletos de carregamento
   const renderSkeletons = () => {
     return Array(3).fill(0).map((_, index) => (
-      <li key={`skeleton-${index}`} className="border rounded-lg p-5 md:p-6 shadow-sm bg-white animate-pulse">
-        <div className="h-7 bg-gray-200 rounded w-3/4 mb-5"></div> {/* Increased height/margin */}
-        <div className="space-y-3"> {/* Increased spacing */}
-          <div className="h-5 bg-gray-200 rounded w-1/2 mb-2"></div> {/* Increased height/margin */}
-          <div className="h-5 bg-gray-200 rounded w-1/3"></div>
-          <div className="h-5 bg-gray-200 rounded w-2/3"></div>
+      // Adjusted skeleton to match new card size
+      <li key={`skeleton-${index}`} className="border rounded-lg p-6 md:p-8 shadow-sm bg-white animate-pulse">
+        <div className="h-8 bg-gray-200 rounded w-3/4 mb-6"></div> {/* Increased height/margin */}
+        <div className="space-y-4"> {/* Increased spacing */}
+          <div className="h-6 bg-gray-200 rounded w-1/2 mb-3"></div> {/* Increased height/margin */}
+          <div className="h-6 bg-gray-200 rounded w-1/3"></div>
+          <div className="h-6 bg-gray-200 rounded w-2/3"></div>
         </div>
-        <div className="mt-4 space-y-3"> {/* Increased spacing */}
-          <div className="h-5 bg-gray-200 rounded w-1/4 mb-2"></div> {/* Increased height/margin */}
-          <div className="h-5 bg-gray-200 rounded w-1/2"></div>
-          <div className="h-5 bg-gray-200 rounded w-2/5"></div>
+        <div className="mt-5 space-y-4"> {/* Increased spacing */}
+          <div className="h-6 bg-gray-200 rounded w-1/4 mb-3"></div> {/* Increased height/margin */}
+          <div className="h-6 bg-gray-200 rounded w-1/2"></div>
+          <div className="h-6 bg-gray-200 rounded w-2/5"></div>
         </div>
       </li>
     ))
@@ -179,7 +180,7 @@ export default function ResumoEscalasPage() {
       )}
 
       {isLoading ? (
-        <ul className="space-y-5 md:space-y-6"> {/* Increased spacing */}
+        <ul className="space-y-6 md:space-y-8"> {/* Increased spacing */}
           {renderSkeletons()}
         </ul>
       ) : escalas.length === 0 ? (
@@ -190,7 +191,7 @@ export default function ResumoEscalasPage() {
           <p className="mt-4 text-gray-600">Nenhuma escala cadastrada ainda.</p>
         </div>
       ) : (
-        <ul className="space-y-5 md:space-y-6"> {/* Increased spacing */}
+        <ul className="space-y-6 md:space-y-8"> {/* Increased spacing */}
           {escalas.map((escala) => {
             let members: Record<string, string | string[]> = {};
             let songs: string[] = [];
@@ -207,23 +208,27 @@ export default function ResumoEscalasPage() {
             return (
               <li
                 key={escala.$id}
-                className="border border-gray-200 rounded-lg p-5 md:p-6 shadow-sm bg-white hover:shadow-md transition-shadow duration-300 space-y-4" // Increased padding and spacing
+                // SIGNIFICANTLY INCREASED PADDING AND SPACING
+                className="border border-gray-200 rounded-lg p-6 md:p-8 shadow-sm bg-white hover:shadow-md transition-shadow duration-300 space-y-5 md:space-y-6" 
               >
                 {/* Header: Date and Period */}
-                <div className="font-semibold text-lg md:text-xl bg-gradient-to-r from-green-50 to-teal-50 p-3 rounded-md"> {/* Increased padding and font size */}
+                // INCREASED PADDING AND FONT SIZE
+                <div className="font-semibold text-xl md:text-2xl bg-gradient-to-r from-green-50 to-teal-50 p-4 rounded-md"> 
                   <span className="mr-2">📅</span>
                   {displayDate} - {escala.period === 'manhã'
                     ? <span className="text-amber-600">🌅 Manhã (EBD)</span>
                     : <span className="text-indigo-600">🌙 Noite (Culto Adoração)</span>}
                 </div>
 
-                {/* Music Section */}
+                {/* Music Section - ORDERED LIST */}
                 <div>
-                  <strong className="flex items-center text-base md:text-lg text-teal-700 mb-2"> {/* Increased font size and margin */}
-                    <span className="mr-2">🎶</span> Músicas:
+                  {/* INCREASED FONT SIZE AND MARGIN */}
+                  <strong className="flex items-center text-lg md:text-xl text-teal-700 mb-3"> 
+                    <span className="mr-2">🎶</span> Músicas (Ordem de execução):
                   </strong>
                   {Array.isArray(songs) && songs.length > 0 ? (
-                    <ol className="ml-6 list-decimal space-y-1.5 text-sm md:text-base text-gray-700"> {/* Increased spacing and base font size */}
+                    // INCREASED SPACING AND BASE FONT SIZE, ADDED LEADING
+                    <ol className="ml-6 list-decimal list-inside space-y-2 text-base leading-relaxed text-gray-700"> 
                       {songs.map((songTitle: string, i: number) => {
                         const musica = findMusicaByTitle(songTitle)
                         const slug = musica ? createSlug(musica.title) : createSlug(songTitle)
@@ -249,16 +254,18 @@ export default function ResumoEscalasPage() {
                       })}
                     </ol>
                   ) : (
-                    <p className="ml-6 text-sm md:text-base text-gray-500 italic">Nenhuma música selecionada.</p>
+                    <p className="ml-6 text-base text-gray-500 italic">Nenhuma música selecionada.</p>
                   )}
                 </div>
 
                 {/* Team Section */}
                 <div>
-                  <strong className="flex items-center text-base md:text-lg text-teal-700 mb-2"> {/* Increased font size and margin */}
+                  {/* INCREASED FONT SIZE AND MARGIN */}
+                  <strong className="flex items-center text-lg md:text-xl text-teal-700 mb-3"> 
                     <span className="mr-2">👥</span> Equipe escalada:
                   </strong>
-                  <ul className="ml-6 grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-2 text-sm md:text-base text-gray-700"> {/* Increased gap and base font size */}
+                  {/* INCREASED GAP AND BASE FONT SIZE, ADDED LEADING */}
+                  <ul className="ml-6 grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3 text-base leading-relaxed text-gray-700"> 
                     {sortedRoles
                       .filter(role => {
                           const memberValue = members[role];
