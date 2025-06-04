@@ -1,22 +1,23 @@
 // app/home/layout.tsx
 import '../../app/globals.css'
 import { Inter } from 'next/font/google'
+import HomeClientNavBar from './client-components' // Import the new navigation component
 
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata = {
-  title: 'IPI Jac - Grupo de Louvor',
-  description: 'Painel do Grupo de Louvor da IPI Jac',
+  title: 'IPI Jac - Grupo de Louvor', // Updated title
+  description: 'Painel do Grupo de Louvor da IPI Jac', // Updated description
 }
 
-export default function AdminLayout({
+export default function HomeLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
   return (
     <div className={`min-h-screen bg-gray-100 ${inter.className}`}>
-      <header className="bg-gradient-to-r from-blue-700 to-indigo-800 text-white shadow-md">
+      <header className="bg-gradient-to-r from-green-600 to-teal-700 text-white shadow-md"> {/* Adjusted color scheme */}
         <div className="max-w-7xl mx-auto">
           {/* Logo e título principal */}
           <div className="py-4 px-6 flex items-center justify-between">
@@ -28,33 +29,27 @@ export default function AdminLayout({
               </svg>
               <h1 className="text-2xl font-bold tracking-tight">IPI Jac Louvor</h1>
             </div>
-            <div className="text-sm bg-blue-600 px-3 py-1 rounded-full font-medium">
-              INTEGRANTE
-            </div>
+            {/* Removed the ADMIN badge */}
           </div>
-          
-          {/* Navegação principal */}
-          <ClientNavBar />
+
+          {/* Navegação principal para membros */}
+          <HomeClientNavBar />
         </div>
       </header>
-      
+
       <main className="max-w-7xl mx-auto px-4 py-8">
         <div className="bg-white rounded-lg shadow-sm p-6">
           {children}
         </div>
       </main>
-      
+
       <footer className="bg-gray-800 text-gray-300 py-4 mt-auto">
         <div className="max-w-7xl mx-auto px-6 text-center text-sm">
           <p className="italic mb-2">&ldquo;Cantarei ao Senhor enquanto viver, louvarei meu Deus até meu último suspiro.&rdquo; Salmos 104:33</p>
-          &copy; {new Date().getFullYear()} IPI Jac Louvor 
-
-
+          &copy; {new Date().getFullYear()} IPI Jac Louvor
         </div>
       </footer>
     </div>
   )
 }
 
-// Importamos o componente de navegação do cliente de um arquivo separado
-import ClientNavBar from './client-components'

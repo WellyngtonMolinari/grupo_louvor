@@ -1,47 +1,49 @@
+
 'use client'
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
-// Definindo os tipos de ícones permitidos
-type IconName = 'home' | 'users' | 'music' | 'calendar';
+// Definindo os tipos de ícones permitidos (pode expandir conforme necessário)
+type IconName = 'home' | 'calendar' | 'music' | 'user';
 
-// Definindo o tipo para os itens de navegação
+// Definindo o tipo para os itens de navegação dos membros
 type NavItem = {
   href: string;
   label: string;
-  icon: IconName; // Garantindo que icon seja do tipo IconName
+  icon: IconName;
 };
 
-// Componente de navegação que usa o hook usePathname (deve ser client component)
-export default function ClientNavBar() {
+// Componente de navegação para membros comuns
+export default function HomeClientNavBar() {
   const pathname = usePathname();
-  
-  // Definindo o array com tipagem explícita
+
+  // Itens de navegação para membros comuns
   const navItems: NavItem[] = [
     { href: '/home', label: 'Dashboard', icon: 'home' },
-    { href: '/home/membros', label: 'Membros', icon: 'users' },
+    { href: '/home/membros', label: 'Membros', icon: 'user' },
     { href: '/home/musicas', label: 'Músicas', icon: 'music' },
     { href: '/home/escalas', label: 'Escalas', icon: 'calendar' },
   ];
-  
+
   return (
-    <nav className="flex border-t border-blue-600">
+    <nav className="flex border-t border-green-500"> {/* Cor ajustada */}
       <div className="max-w-7xl mx-auto px-4 w-full">
         <div className="flex overflow-x-auto py-2 space-x-1 md:space-x-4">
           {navItems.map((item) => {
-            const isActive = pathname === item.href || 
-                            (item.href !== '/admin' && pathname?.startsWith(item.href));
-            
+            const isActive = pathname === item.href ||
+                            (item.href !== '/home' && pathname?.startsWith(item.href));
+
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 className={`
                   flex items-center px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap transition-colors
-                  ${isActive 
-                    ? 'bg-white text-blue-700 shadow-sm' 
-                    : 'text-blue-100 hover:bg-blue-600 hover:text-white'}
+                  ${isActive
+                    ? 'bg-white text-green-700 shadow-sm' // Cor ajustada
+                    : 'text-green-100 hover:bg-green-600 hover:text-white' // Cor ajustada
+                  }
                 `}
               >
                 <Icon name={item.icon} className="mr-1.5 h-5 w-5" />
@@ -55,28 +57,13 @@ export default function ClientNavBar() {
   );
 }
 
-// Componente simples para ícones com tipagem adequada
+// Componente de ícones (reutilizado/adaptado do admin, adicionado ícone 'user')
 function Icon({ name, className = "" }: { name: IconName; className?: string }) {
   const icons = {
     home: (
       <svg xmlns="http://www.w3.org/2000/svg" className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
         <polyline points="9 22 9 12 15 12 15 22"></polyline>
-      </svg>
-    ),
-    users: (
-      <svg xmlns="http://www.w3.org/2000/svg" className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-        <circle cx="9" cy="7" r="4"></circle>
-        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-      </svg>
-    ),
-    music: (
-      <svg xmlns="http://www.w3.org/2000/svg" className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M9 18V5l12-2v13"></path>
-        <circle cx="6" cy="18" r="3"></circle>
-        <circle cx="18" cy="16" r="3"></circle>
       </svg>
     ),
     calendar: (
@@ -87,7 +74,21 @@ function Icon({ name, className = "" }: { name: IconName; className?: string }) 
         <line x1="3" y1="10" x2="21" y2="10"></line>
       </svg>
     ),
+    music: (
+      <svg xmlns="http://www.w3.org/2000/svg" className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M9 18V5l12-2v13"></path>
+        <circle cx="6" cy="18" r="3"></circle>
+        <circle cx="18" cy="16" r="3"></circle>
+      </svg>
+    ),
+    user: ( // Ícone de usuário adicionado
+      <svg xmlns="http://www.w3.org/2000/svg" className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+        <circle cx="12" cy="7" r="4"></circle>
+      </svg>
+    ),
   };
 
   return icons[name] || null;
 }
+
