@@ -524,7 +524,7 @@ export default function MusicasAdminPage() {
                       
                       {/* Botão para futura página de visualização */}
                       <Link 
-                        href={`/musicas/${slug}`} // Caminho para página exclusiva
+                        href={`/home/musicas/${slug}`} // Caminho para página exclusiva
                         className="inline-flex items-center justify-center bg-blue-100 text-blue-700 hover:bg-blue-200 px-3 py-1 rounded-full text-sm font-medium"
                       >
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
