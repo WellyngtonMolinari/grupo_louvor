@@ -37,6 +37,7 @@ const roleLabels: Record<string, string> = {
 
 // Função para criar slug a partir do título
 function createSlug(title: string): string {
+  if (!title) return ''; // Handle null or empty titles
   return title
     .toLowerCase()
     .normalize('NFD') // Normaliza caracteres acentuados
@@ -63,18 +64,11 @@ function formatNames(namesInput: string | string[] | undefined | null): string {
     namesArray = namesInput.split(',')
                            .map(name => name.trim())
                            .filter(name => name);
-    // Se a separação por vírgula resultou em apenas um item e ele contém espaços,
-    // pode ser que os nomes estejam separados por espaço na string original.
-    // ESTA PARTE É OPCIONAL E PODE SER PERIGOSA SE NOMES TIVEREM ESPAÇOS
-    // Vamos manter a separação por vírgula como padrão para múltiplas pessoas.
-    // Se for apenas um nome (mesmo com espaços), ele será tratado corretamente.
   } else {
-      // Lida com tipos inesperados, convertendo para string como fallback
       console.warn("Tipo inesperado para namesInput em formatNames:", typeof namesInput, namesInput);
       const nameAsString = String(namesInput).trim();
-      return nameAsString; // Retorna a string convertida se não for vazia
+      return nameAsString;
   }
-
 
   if (namesArray.length === 0) {
     return '';
@@ -86,9 +80,33 @@ function formatNames(namesInput: string | string[] | undefined | null): string {
   return namesArray.join(' e ');
 }
 
+// Helper function for safe date formatting
+function safeFormatDateForDisplay(dateString: string | null | undefined): string {
+    if (!dateString) return 'Data inválida';
+    try {
+        const dateObject = new Date(dateString);
+        if (isNaN(dateObject.getTime())) {
+            console.error("Invalid date string received for display:", dateString);
+            return 'Data inválida';
+        }
+        // Adjust for timezone offset before displaying
+        const timezoneOffset = dateObject.getTimezoneOffset() * 60000;
+        const adjustedDate = new Date(dateObject.getTime() + timezoneOffset);
+        // Use options for consistent formatting
+        return adjustedDate.toLocaleDateString('pt-BR', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric'
+        });
+    } catch (e) {
+        console.error("Error processing date for display:", e, "Date string:", dateString);
+        return 'Erro na data';
+    }
+}
+
 export default function ResumoEscalasPage() {
   const [escalas, setEscalas] = useState<Escala[]>([])
-  const [musicas, setMusicas] = useState<Musica[]>([])
+  const [musicas, setMusicas] = useState<Record<string, Musica>>({}) // Store musicas as object for faster lookup
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -103,11 +121,17 @@ export default function ResumoEscalasPage() {
           Query.orderDesc('$createdAt'),
         ])
 
-        // Buscar músicas para ter acesso aos títulos completos
+        // Buscar músicas e transformá-las em um objeto para lookup rápido
         const musicasResponse = await databases.listDocuments(databaseId, musicasCollection)
+        const musicasMap = (musicasResponse.documents as unknown as Musica[]).reduce((acc, m) => {
+            if (m.$id && m.title) { // Ensure id and title exist
+                acc[m.title.toLowerCase()] = m; // Use lowercase title as key for case-insensitive lookup
+            }
+            return acc;
+        }, {} as Record<string, Musica>);
 
         setEscalas(escalasResponse.documents as unknown as Escala[])
-        setMusicas(musicasResponse.documents as unknown as Musica[])
+        setMusicas(musicasMap)
       } catch (err) {
         console.error("Erro ao buscar dados:", err)
         setError("Não foi possível carregar as escalas. Por favor, tente novamente mais tarde.")
@@ -119,36 +143,34 @@ export default function ResumoEscalasPage() {
     fetchData()
   }, [])
 
-  // Função para encontrar o título completo da música pelo nome parcial
+  // Função para encontrar a música pelo título (case-insensitive)
   const findMusicaByTitle = (title: string): Musica | undefined => {
-    return musicas.find(m =>
-      m.title.toLowerCase().includes(title.toLowerCase()) ||
-      title.toLowerCase().includes(m.title.toLowerCase())
-    )
+    if (!title) return undefined;
+    return musicas[title.toLowerCase()];
   }
 
   // Renderizar esqueletos de carregamento
   const renderSkeletons = () => {
     return Array(3).fill(0).map((_, index) => (
-      <li key={`skeleton-${index}`} className="border rounded-lg p-4 shadow-sm bg-white animate-pulse">
-        <div className="h-6 bg-gray-200 rounded w-3/4 mb-4"></div>
-        <div className="space-y-2">
-          <div className="h-4 bg-gray-200 rounded w-1/2 mb-1"></div>
-          <div className="h-4 bg-gray-200 rounded w-1/3"></div>
-          <div className="h-4 bg-gray-200 rounded w-2/3"></div>
+      <li key={`skeleton-${index}`} className="border rounded-lg p-5 md:p-6 shadow-sm bg-white animate-pulse">
+        <div className="h-7 bg-gray-200 rounded w-3/4 mb-5"></div> {/* Increased height/margin */}
+        <div className="space-y-3"> {/* Increased spacing */}
+          <div className="h-5 bg-gray-200 rounded w-1/2 mb-2"></div> {/* Increased height/margin */}
+          <div className="h-5 bg-gray-200 rounded w-1/3"></div>
+          <div className="h-5 bg-gray-200 rounded w-2/3"></div>
         </div>
-        <div className="mt-3 space-y-2">
-          <div className="h-4 bg-gray-200 rounded w-1/4 mb-1"></div>
-          <div className="h-4 bg-gray-200 rounded w-1/2"></div>
-          <div className="h-4 bg-gray-200 rounded w-2/5"></div>
+        <div className="mt-4 space-y-3"> {/* Increased spacing */}
+          <div className="h-5 bg-gray-200 rounded w-1/4 mb-2"></div> {/* Increased height/margin */}
+          <div className="h-5 bg-gray-200 rounded w-1/2"></div>
+          <div className="h-5 bg-gray-200 rounded w-2/5"></div>
         </div>
       </li>
     ))
   }
 
   return (
-    <main className="max-w-3xl mx-auto p-4 space-y-6">
-      <h1 className="text-2xl font-bold text-center">📋 Resumo das Escalas</h1>
+    <main className="max-w-3xl mx-auto p-4 space-y-6 md:space-y-8"> {/* Increased spacing on larger screens */}
+      <h1 className="text-2xl md:text-3xl font-bold text-center text-gray-800">📋 Resumo das Escalas</h1>
 
       {error && (
         <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-center" role="alert">
@@ -157,7 +179,7 @@ export default function ResumoEscalasPage() {
       )}
 
       {isLoading ? (
-        <ul className="space-y-4">
+        <ul className="space-y-5 md:space-y-6"> {/* Increased spacing */}
           {renderSkeletons()}
         </ul>
       ) : escalas.length === 0 ? (
@@ -168,94 +190,94 @@ export default function ResumoEscalasPage() {
           <p className="mt-4 text-gray-600">Nenhuma escala cadastrada ainda.</p>
         </div>
       ) : (
-        <ul className="space-y-4">
+        <ul className="space-y-5 md:space-y-6"> {/* Increased spacing */}
           {escalas.map((escala) => {
-            // Ajustado para lidar com string ou array de strings nos valores
             let members: Record<string, string | string[]> = {};
             let songs: string[] = [];
             try {
-              // Parse do JSON de membros, tratando possível erro
               members = JSON.parse(escala.members || '{}');
-              // Parse do JSON de músicas, tratando possível erro
               songs = JSON.parse(escala.songs || '[]');
             } catch (parseError) {
               console.error(`Erro ao parsear JSON da escala ${escala.$id}:`, parseError);
-              // Pode adicionar um estado para mostrar erro na UI se necessário
             }
 
             const sortedRoles = Object.keys(roleLabels)
-            const formattedDate = new Date(escala.date).toLocaleDateString('pt-BR', {
-              day: '2-digit',
-              month: '2-digit',
-              year: 'numeric'
-            })
+            const displayDate = safeFormatDateForDisplay(escala.date)
 
             return (
               <li
                 key={escala.$id}
-                className="border rounded-lg p-4 shadow-sm bg-white hover:shadow-md transition-shadow duration-300"
+                className="border border-gray-200 rounded-lg p-5 md:p-6 shadow-sm bg-white hover:shadow-md transition-shadow duration-300 space-y-4" // Increased padding and spacing
               >
-                <div className="font-semibold text-lg bg-gradient-to-r from-blue-50 to-indigo-50 p-2 rounded-md">
+                {/* Header: Date and Period */}
+                <div className="font-semibold text-lg md:text-xl bg-gradient-to-r from-green-50 to-teal-50 p-3 rounded-md"> {/* Increased padding and font size */}
                   <span className="mr-2">📅</span>
-                  {formattedDate} - {escala.period === 'manhã'
+                  {displayDate} - {escala.period === 'manhã'
                     ? <span className="text-amber-600">🌅 Manhã (EBD)</span>
                     : <span className="text-indigo-600">🌙 Noite (Culto Adoração)</span>}
                 </div>
 
-                <div className="mt-3">
-                  <strong className="flex items-center text-blue-700">
+                {/* Music Section */}
+                <div>
+                  <strong className="flex items-center text-base md:text-lg text-teal-700 mb-2"> {/* Increased font size and margin */}
                     <span className="mr-2">🎶</span> Músicas:
                   </strong>
-                  <ul className="ml-5 mt-2 space-y-1">
-                    {/* Garante que songs é um array antes de mapear */}
-                    {Array.isArray(songs) && songs.map((songTitle: string, i: number) => {
-                      const musica = findMusicaByTitle(songTitle)
-                      const slug = musica ? createSlug(musica.title) : createSlug(songTitle)
-
-                      return (
-                        <li key={i} className="group">
-                          <Link
-                            href={`/musicas/${slug}`}
-                            className="inline-flex items-center hover:text-blue-600 transition-colors"
-                          >
-                            <span className="mr-2">•</span>
-                            {songTitle}
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              className="h-4 w-4 ml-1 opacity-0 group-hover:opacity-100 transition-opacity"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
+                  {Array.isArray(songs) && songs.length > 0 ? (
+                    <ol className="ml-6 list-decimal space-y-1.5 text-sm md:text-base text-gray-700"> {/* Increased spacing and base font size */}
+                      {songs.map((songTitle: string, i: number) => {
+                        const musica = findMusicaByTitle(songTitle)
+                        const slug = musica ? createSlug(musica.title) : createSlug(songTitle)
+                        return (
+                          <li key={i} className="group">
+                            <Link
+                              href={`/musicas/${slug}`}
+                              className="inline-flex items-center hover:text-teal-600 transition-colors group-hover:underline"
                             >
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                            </svg>
-                          </Link>
-                        </li>
-                      )
-                    })}
-                  </ul>
+                              {songTitle}
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="h-4 w-4 ml-1.5 opacity-0 group-hover:opacity-100 transition-opacity"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                              >
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                              </svg>
+                            </Link>
+                          </li>
+                        )
+                      })}
+                    </ol>
+                  ) : (
+                    <p className="ml-6 text-sm md:text-base text-gray-500 italic">Nenhuma música selecionada.</p>
+                  )}
                 </div>
 
-                <div className="mt-4">
-                  <strong className="flex items-center text-blue-700">
+                {/* Team Section */}
+                <div>
+                  <strong className="flex items-center text-base md:text-lg text-teal-700 mb-2"> {/* Increased font size and margin */}
                     <span className="mr-2">👥</span> Equipe escalada:
                   </strong>
-                  <ul className="ml-5 mt-2 grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1">
-                    {sortedRoles.map((role) => {
-                      // Pega o valor do membro (pode ser string, array, null, undefined)
-                      const memberValue = members[role];
-
-                      // Formata usando a função atualizada
-                      const formattedNames = formatNames(memberValue);
-
-                      // Renderiza apenas se houver nomes formatados
-                      return formattedNames ? (
-                        <li key={role} className="flex items-start">
-                          <span className="font-medium mr-2 whitespace-nowrap">{roleLabels[role] || role}:</span>
-                          <span>{formattedNames}</span>
-                        </li>
-                      ) : null;
+                  <ul className="ml-6 grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-2 text-sm md:text-base text-gray-700"> {/* Increased gap and base font size */}
+                    {sortedRoles
+                      .filter(role => {
+                          const memberValue = members[role];
+                          return formatNames(memberValue); // Filter roles that actually have formatted names
+                      })
+                      .map((role) => {
+                        const memberValue = members[role];
+                        const formattedNames = formatNames(memberValue);
+                        return (
+                          <li key={role} className="flex items-start">
+                            <span className="font-medium mr-2 whitespace-nowrap">{roleLabels[role] || role}:</span>
+                            <span>{formattedNames}</span>
+                          </li>
+                        );
                     })}
+                    {/* Show message if no members were assigned */}
+                    {sortedRoles.filter(role => formatNames(members[role])).length === 0 && (
+                         <li className="text-gray-500 italic col-span-full">Nenhum membro escalado.</li>
+                    )}
                   </ul>
                 </div>
               </li>
@@ -266,4 +288,3 @@ export default function ResumoEscalasPage() {
     </main>
   )
 }
-
