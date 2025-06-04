@@ -1,10 +1,9 @@
-
 'use client'
 
 import Link from 'next/link'
 import { Card, CardContent } from '@/components/ui/card' // Assuming Card components
 import { motion } from 'framer-motion'
-import { Users, Music, Calendar, LayoutDashboard, BarChart3 } from 'lucide-react' // Using lucide-react icons
+import { Users, Music, Calendar, LayoutDashboard } from 'lucide-react' // Using lucide-react icons
 
 // Define the structure for dashboard items, including icons
 const adminItems = [
