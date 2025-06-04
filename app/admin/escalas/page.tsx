@@ -148,7 +148,7 @@ export default function EscalasAdminPage() {
     setSelectedSongs((prevSelected) =>
       prevSelected.includes(songTitle)
         ? prevSelected.filter((item) => item !== songTitle)
-        : [...prevSelected, songTitle]
+        : [...prevSelected, songTitle] // Adds to the end, preserving order
     );
   };
 
@@ -162,6 +162,7 @@ export default function EscalasAdminPage() {
         newSelection = [...currentSelection, memberName];
       }
       const updatedSelection = { ...prevSelected, [role]: newSelection };
+      // Remove role entry if no members are selected for it
       if (newSelection.length === 0) {
         delete updatedSelection[role];
       }
@@ -184,7 +185,7 @@ export default function EscalasAdminPage() {
       date,
       period,
       members: JSON.stringify(membersToSave),
-      songs: JSON.stringify(selectedSongs),
+      songs: JSON.stringify(selectedSongs), // Save the array in selection order
     };
 
     try {
@@ -216,7 +217,7 @@ export default function EscalasAdminPage() {
     setEditId(escala.$id);
     setDate(safeFormatDateForInput(escala.date));
     setPeriod(escala.period || ''); // Ensure period is not null/undefined
-    setSelectedSongs(safeJsonParse<string[]>(escala.songs, []));
+    setSelectedSongs(safeJsonParse<string[]>(escala.songs, [])); // Order should be preserved from JSON
     setSelectedMembersByRole(safeJsonParse<Record<string, string[]>>(escala.members, {}));
     setMusicSearchTerm('');
     setError(null); // Clear errors when starting edit
@@ -306,7 +307,7 @@ export default function EscalasAdminPage() {
 
         {/* Music Selection with Search */} 
         <div>
-          <label htmlFor="music-search" className="block text-sm font-medium text-gray-700 mb-1">🎶 Músicas:</label>
+          <label htmlFor="music-search" className="block text-sm font-medium text-gray-700 mb-1">🎶 Músicas (selecione na ordem desejada):</label>
           <input
             id="music-search"
             type="text"
@@ -336,6 +337,17 @@ export default function EscalasAdminPage() {
               <p className="text-sm text-gray-500 col-span-full text-center">{musicSearchTerm ? 'Nenhuma música encontrada.' : 'Carregando músicas...'}</p>
             )}
           </div>
+           {/* Display selected songs order */}
+           {selectedSongs.length > 0 && (
+            <div className="mt-2 text-xs text-gray-600 border border-dashed border-gray-300 p-2 rounded">
+              <span className="font-medium">Ordem selecionada:</span>
+              <ol className="list-decimal list-inside pl-2 mt-1">
+                {selectedSongs.map((song, index) => (
+                  <li key={index}>{song}</li>
+                ))}
+              </ol>
+            </div>
+          )}
         </div>
 
         {/* Member Selection per Role (Multiple) */} 
@@ -421,13 +433,14 @@ export default function EscalasAdminPage() {
               if (!escala?.$id) return null; // Skip rendering if escala or id is missing
 
               const membersByRole = safeJsonParse<Record<string, string[]>>(escala.members, {});
-              const songs = safeJsonParse<string[]>(escala.songs, []);
+              const songs = safeJsonParse<string[]>(escala.songs, []); // Order is preserved here
               const displayDate = safeFormatDateForDisplay(escala.date);
               const sortedRoles = Object.keys(roleLabels); // Maintain predefined order
 
               return (
-                <li key={escala.$id} className="border border-gray-200 rounded-lg p-4 bg-white shadow-sm space-y-2">
-                  <div className="flex justify-between items-start flex-wrap gap-2">
+                <li key={escala.$id} className="border border-gray-200 rounded-lg p-4 bg-white shadow-sm space-y-3">
+                  {/* Schedule Header (Date, Period, Actions) */}
+                  <div className="flex justify-between items-start flex-wrap gap-2 pb-2 border-b border-gray-100">
                     <div>
                       <div className="font-semibold text-gray-800">📅 Dia: <span className="font-normal">{displayDate}</span></div>
                       <div className="font-semibold text-gray-800">🕑 Turno: <span className="font-normal">{escala.period === 'manhã' ? '🌅 Manhã (EBD)' : '🌙 Noite (Culto Adoração)'}</span></div>
@@ -449,26 +462,37 @@ export default function EscalasAdminPage() {
                       </button>
                     </div>
                   </div>
+                  
+                  {/* Songs List (Numbered) */}
                   <div>
-                    <strong className="text-sm font-medium text-gray-700">🎶 Músicas:</strong>
-                    {/* Ensure songs is an array before joining */} 
-                    <p className="text-sm text-gray-600 pl-2">{Array.isArray(songs) && songs.length > 0 ? songs.join(', ') : 'Nenhuma música selecionada.'}</p>
-                  </div>
-                  <div>
-                    <strong className="text-sm font-medium text-gray-700">👤 Escalados:</strong>
-                    <ul className="ml-4 list-disc list-inside space-y-1 text-sm text-gray-600">
-                      {sortedRoles
-                        .filter(role => Array.isArray(membersByRole?.[role]) && membersByRole[role].length > 0)
-                        .map((role) => (
-                          <li key={role}>
-                            <strong className="text-gray-700">{roleLabels[role] || role}:</strong> {membersByRole[role].join(', ')}
-                          </li>
+                    <strong className="text-sm font-medium text-gray-700 block mb-1">🎶 Músicas (Ordem de execução):</strong>
+                    {Array.isArray(songs) && songs.length > 0 ? (
+                      <ol className="list-decimal list-inside space-y-0.5 pl-4 text-sm text-gray-600">
+                        {songs.map((song, index) => (
+                          <li key={index}>{song}</li>
                         ))}
-                      {/* Show message if no members were assigned */} 
-                      {Object.keys(membersByRole).filter(role => Array.isArray(membersByRole?.[role]) && membersByRole[role].length > 0).length === 0 && (
-                        <li className="text-gray-500 italic">Nenhum membro escalado.</li>
-                      )}
-                    </ul>
+                      </ol>
+                    ) : (
+                      <p className="text-sm text-gray-500 italic pl-2">Nenhuma música selecionada.</p>
+                    )}
+                  </div>
+
+                  {/* Members List */}
+                  <div>
+                    <strong className="text-sm font-medium text-gray-700 block mb-1">👤 Escalados:</strong>
+                    {Object.keys(membersByRole).filter(role => Array.isArray(membersByRole?.[role]) && membersByRole[role].length > 0).length > 0 ? (
+                        <ul className="ml-4 list-disc list-inside space-y-1 text-sm text-gray-600">
+                        {sortedRoles
+                            .filter(role => Array.isArray(membersByRole?.[role]) && membersByRole[role].length > 0)
+                            .map((role) => (
+                            <li key={role}>
+                                <strong className="text-gray-700">{roleLabels[role] || role}:</strong> {membersByRole[role].join(', ')}
+                            </li>
+                            ))}
+                        </ul>
+                    ) : (
+                        <p className="text-sm text-gray-500 italic pl-2">Nenhum membro escalado.</p>
+                    )}
                   </div>
                 </li>
               );
