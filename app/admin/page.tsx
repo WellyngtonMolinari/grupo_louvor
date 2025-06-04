@@ -136,12 +136,13 @@ export default function AdminDashboardImproved() {
               </CardHeader>
               <CardContent>
                   <p className="text-sm text-gray-500">Nenhuma atividade recente.</p>
-                  {/* Placeholder for recent admin actions */}
+                  {/* Placeholder for recent admin actions 
               </CardContent>
           </Card>
       </motion.div>
-      */}
+      
 
+      */}
     </motion.main>
   )
 }
