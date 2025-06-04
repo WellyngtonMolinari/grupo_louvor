@@ -1,18 +1,26 @@
+
 'use client'
 
 import { useEffect, useState } from 'react'
 import { databases } from '@/lib/appwrite'
 import { Query } from 'appwrite'
+import Link from 'next/link'
 
 const databaseId = '683a470f0024487be249'
 const escalasCollection = '683a4a8300222bee5da5'
+const musicasCollection = '683a47460009c3f3aaba'
 
 interface Escala {
   $id: string
   date: string
   period: string
-  members: string // JSON
-  songs: string   // JSON
+  members: string // JSON string containing role-to-names mapping (string or array of strings)
+  songs: string   // JSON string containing song titles array
+}
+
+interface Musica {
+  $id: string
+  title: string
 }
 
 const roleLabels: Record<string, string> = {
@@ -27,56 +35,227 @@ const roleLabels: Record<string, string> = {
   técnico: '🔊 Técnico de som',
 }
 
+// Função para criar slug a partir do título
+function createSlug(title: string): string {
+  return title
+    .toLowerCase()
+    .normalize('NFD') // Normaliza caracteres acentuados
+    .replace(/[\u0300-\u036f]/g, '') // Remove acentos
+    .replace(/[^\w\s-]/g, '') // Remove caracteres especiais
+    .replace(/\s+/g, '-') // Substitui espaços por hífens
+    .replace(/--+/g, '-') // Remove hífens duplicados
+    .trim(); // Remove espaços no início e fim
+}
+
+// Função auxiliar para formatar nomes (agora lida com string ou array)
+function formatNames(namesInput: string | string[] | undefined | null): string {
+  if (!namesInput) {
+    return '';
+  }
+
+  let namesArray: string[] = [];
+
+  if (Array.isArray(namesInput)) {
+    // Se for um array de nomes
+    namesArray = namesInput.map(name => String(name).trim()).filter(name => name);
+  } else if (typeof namesInput === 'string') {
+    // Se for uma string, tenta separar por vírgula
+    namesArray = namesInput.split(',')
+                           .map(name => name.trim())
+                           .filter(name => name);
+    // Se a separação por vírgula resultou em apenas um item e ele contém espaços,
+    // pode ser que os nomes estejam separados por espaço na string original.
+    // ESTA PARTE É OPCIONAL E PODE SER PERIGOSA SE NOMES TIVEREM ESPAÇOS
+    // Vamos manter a separação por vírgula como padrão para múltiplas pessoas.
+    // Se for apenas um nome (mesmo com espaços), ele será tratado corretamente.
+  } else {
+      // Lida com tipos inesperados, convertendo para string como fallback
+      console.warn("Tipo inesperado para namesInput em formatNames:", typeof namesInput, namesInput);
+      const nameAsString = String(namesInput).trim();
+      return nameAsString; // Retorna a string convertida se não for vazia
+  }
+
+
+  if (namesArray.length === 0) {
+    return '';
+  }
+  if (namesArray.length === 1) {
+    return namesArray[0];
+  }
+  // Junta múltiplos nomes com ' e '
+  return namesArray.join(' e ');
+}
+
 export default function ResumoEscalasPage() {
   const [escalas, setEscalas] = useState<Escala[]>([])
+  const [musicas, setMusicas] = useState<Musica[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     const fetchData = async () => {
-      const response = await databases.listDocuments(databaseId, escalasCollection, [
-        Query.orderDesc('$createdAt'),
-      ])
-      setEscalas(response.documents as unknown as Escala[])
+      setIsLoading(true)
+      setError(null)
+
+      try {
+        // Buscar escalas
+        const escalasResponse = await databases.listDocuments(databaseId, escalasCollection, [
+          Query.orderDesc('$createdAt'),
+        ])
+
+        // Buscar músicas para ter acesso aos títulos completos
+        const musicasResponse = await databases.listDocuments(databaseId, musicasCollection)
+
+        setEscalas(escalasResponse.documents as unknown as Escala[])
+        setMusicas(musicasResponse.documents as unknown as Musica[])
+      } catch (err) {
+        console.error("Erro ao buscar dados:", err)
+        setError("Não foi possível carregar as escalas. Por favor, tente novamente mais tarde.")
+      } finally {
+        setIsLoading(false)
+      }
     }
 
     fetchData()
   }, [])
 
+  // Função para encontrar o título completo da música pelo nome parcial
+  const findMusicaByTitle = (title: string): Musica | undefined => {
+    return musicas.find(m =>
+      m.title.toLowerCase().includes(title.toLowerCase()) ||
+      title.toLowerCase().includes(m.title.toLowerCase())
+    )
+  }
+
+  // Renderizar esqueletos de carregamento
+  const renderSkeletons = () => {
+    return Array(3).fill(0).map((_, index) => (
+      <li key={`skeleton-${index}`} className="border rounded-lg p-4 shadow-sm bg-white animate-pulse">
+        <div className="h-6 bg-gray-200 rounded w-3/4 mb-4"></div>
+        <div className="space-y-2">
+          <div className="h-4 bg-gray-200 rounded w-1/2 mb-1"></div>
+          <div className="h-4 bg-gray-200 rounded w-1/3"></div>
+          <div className="h-4 bg-gray-200 rounded w-2/3"></div>
+        </div>
+        <div className="mt-3 space-y-2">
+          <div className="h-4 bg-gray-200 rounded w-1/4 mb-1"></div>
+          <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+          <div className="h-4 bg-gray-200 rounded w-2/5"></div>
+        </div>
+      </li>
+    ))
+  }
+
   return (
     <main className="max-w-3xl mx-auto p-4 space-y-6">
       <h1 className="text-2xl font-bold text-center">📋 Resumo das Escalas</h1>
 
-      {escalas.length === 0 ? (
-        <p className="text-center text-gray-500">Nenhuma escala cadastrada ainda.</p>
+      {error && (
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-center" role="alert">
+          <span className="block sm:inline">{error}</span>
+        </div>
+      )}
+
+      {isLoading ? (
+        <ul className="space-y-4">
+          {renderSkeletons()}
+        </ul>
+      ) : escalas.length === 0 ? (
+        <div className="text-center py-12 bg-white rounded-lg shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 mx-auto text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+          <p className="mt-4 text-gray-600">Nenhuma escala cadastrada ainda.</p>
+        </div>
       ) : (
         <ul className="space-y-4">
           {escalas.map((escala) => {
-            const members = JSON.parse(escala.members)
-            const songs = JSON.parse(escala.songs)
+            // Ajustado para lidar com string ou array de strings nos valores
+            let members: Record<string, string | string[]> = {};
+            let songs: string[] = [];
+            try {
+              // Parse do JSON de membros, tratando possível erro
+              members = JSON.parse(escala.members || '{}');
+              // Parse do JSON de músicas, tratando possível erro
+              songs = JSON.parse(escala.songs || '[]');
+            } catch (parseError) {
+              console.error(`Erro ao parsear JSON da escala ${escala.$id}:`, parseError);
+              // Pode adicionar um estado para mostrar erro na UI se necessário
+            }
+
             const sortedRoles = Object.keys(roleLabels)
+            const formattedDate = new Date(escala.date).toLocaleDateString('pt-BR', {
+              day: '2-digit',
+              month: '2-digit',
+              year: 'numeric'
+            })
 
             return (
-              <li key={escala.$id} className="border rounded-lg p-4 shadow-sm bg-white">
-                <div className="font-semibold text-lg">
-                  📅 {new Date(escala.date).toLocaleDateString()} - {escala.period === 'manhã' ? '🌅 Manhã (EBD)' : '🌙 Noite (Culto Adoração)'}
+              <li
+                key={escala.$id}
+                className="border rounded-lg p-4 shadow-sm bg-white hover:shadow-md transition-shadow duration-300"
+              >
+                <div className="font-semibold text-lg bg-gradient-to-r from-blue-50 to-indigo-50 p-2 rounded-md">
+                  <span className="mr-2">📅</span>
+                  {formattedDate} - {escala.period === 'manhã'
+                    ? <span className="text-amber-600">🌅 Manhã (EBD)</span>
+                    : <span className="text-indigo-600">🌙 Noite (Culto Adoração)</span>}
                 </div>
-                <div className="mt-2">
-                  <strong>🎶 Músicas:</strong>
-                  <ul className="list-disc ml-5">
-                    {songs.map((s: string, i: number) => (
-                      <li key={i}>{s}</li>
-                    ))}
+
+                <div className="mt-3">
+                  <strong className="flex items-center text-blue-700">
+                    <span className="mr-2">🎶</span> Músicas:
+                  </strong>
+                  <ul className="ml-5 mt-2 space-y-1">
+                    {/* Garante que songs é um array antes de mapear */}
+                    {Array.isArray(songs) && songs.map((songTitle: string, i: number) => {
+                      const musica = findMusicaByTitle(songTitle)
+                      const slug = musica ? createSlug(musica.title) : createSlug(songTitle)
+
+                      return (
+                        <li key={i} className="group">
+                          <Link
+                            href={`/musicas/${slug}`}
+                            className="inline-flex items-center hover:text-blue-600 transition-colors"
+                          >
+                            <span className="mr-2">•</span>
+                            {songTitle}
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              className="h-4 w-4 ml-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                            >
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                            </svg>
+                          </Link>
+                        </li>
+                      )
+                    })}
                   </ul>
                 </div>
-                <div className="mt-3">
-                  <strong>👥 Equipe escalada:</strong>
-                  <ul className="ml-5 mt-1 space-y-1">
-                    {sortedRoles.map((role) =>
-                      members[role] ? (
-                        <li key={role}>
-                          <strong>{roleLabels[role] || role}:</strong> {members[role]}
+
+                <div className="mt-4">
+                  <strong className="flex items-center text-blue-700">
+                    <span className="mr-2">👥</span> Equipe escalada:
+                  </strong>
+                  <ul className="ml-5 mt-2 grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1">
+                    {sortedRoles.map((role) => {
+                      // Pega o valor do membro (pode ser string, array, null, undefined)
+                      const memberValue = members[role];
+
+                      // Formata usando a função atualizada
+                      const formattedNames = formatNames(memberValue);
+
+                      // Renderiza apenas se houver nomes formatados
+                      return formattedNames ? (
+                        <li key={role} className="flex items-start">
+                          <span className="font-medium mr-2 whitespace-nowrap">{roleLabels[role] || role}:</span>
+                          <span>{formattedNames}</span>
                         </li>
-                      ) : null
-                    )}
+                      ) : null;
+                    })}
                   </ul>
                 </div>
               </li>
@@ -87,3 +266,4 @@ export default function ResumoEscalasPage() {
     </main>
   )
 }
+

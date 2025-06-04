@@ -43,10 +43,10 @@ export default function HomeLayout({
         </div>
       </main>
 
-      <footer className="bg-gray-800 text-gray-300 py-4 mt-auto">
+      <footer className="bg-gradient-to-r from-green-600 to-teal-700 text-white shadow-md py-4 mt-auto">
         <div className="max-w-7xl mx-auto px-6 text-center text-sm">
           <p className="italic mb-2">&ldquo;Cantarei ao Senhor enquanto viver, louvarei meu Deus até meu último suspiro.&rdquo; Salmos 104:33</p>
-          &copy; {new Date().getFullYear()} IPI Jac Louvor
+          &copy; {new Date().getFullYear()}. IPI Jac Louvor
         </div>
       </footer>
     </div>
