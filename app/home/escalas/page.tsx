@@ -169,7 +169,7 @@ const renderSkeletons = () => {
 }
 
 return (
-  <main className="max-w-4xl mx-auto p-2 md:p-4 space-y-6 md:space-y-8"> {/* Menos padding lateral em mobile */}
+  <main className="max-w-full mx-auto p-2 md:p-4 space-y-6 md:space-y-8"> {/* Menos padding lateral em mobile */}
     <h1 className="text-2xl md:text-3xl font-bold text-center text-gray-800">📋 Resumo das Escalas</h1>
 
     {error && (
