@@ -208,11 +208,11 @@ export default function ResumoEscalasPage() {
             return (
               <li
                 key={escala.$id}
-                // SIGNIFICANTLY INCREASED PADDING AND SPACING
+                {/* SIGNIFICANTLY INCREASED PADDING AND SPACING */}
                 className="border border-gray-200 rounded-lg p-6 md:p-8 shadow-sm bg-white hover:shadow-md transition-shadow duration-300 space-y-5 md:space-y-6" 
               >
                 {/* Header: Date and Period */}
-                // INCREASED PADDING AND FONT SIZE
+                {/* INCREASED PADDING AND FONT SIZE */}
                 <div className="font-semibold text-xl md:text-2xl bg-gradient-to-r from-green-50 to-teal-50 p-4 rounded-md"> 
                   <span className="mr-2">📅</span>
                   {displayDate} - {escala.period === 'manhã'
