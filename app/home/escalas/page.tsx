@@ -208,9 +208,9 @@ export default function ResumoEscalasPage() {
             return (
               <li
                 key={escala.$id}
-                {/* SIGNIFICANTLY INCREASED PADDING AND SPACING */}
                 className="border border-gray-200 rounded-lg p-6 md:p-8 shadow-sm bg-white hover:shadow-md transition-shadow duration-300 space-y-5 md:space-y-6" 
               >
+                {/* SIGNIFICANTLY INCREASED PADDING AND SPACING */}
                 {/* Header: Date and Period */}
                 {/* INCREASED PADDING AND FONT SIZE */}
                 <div className="font-semibold text-xl md:text-2xl bg-gradient-to-r from-green-50 to-teal-50 p-4 rounded-md"> 
