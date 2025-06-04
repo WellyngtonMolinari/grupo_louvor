@@ -1,28 +1,42 @@
+
 'use client'
 
 import Link from 'next/link'
-import { Card, CardContent } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card' // Assuming Card components are available
 import { motion } from 'framer-motion'
+import { Users, Music, Calendar, Home } from 'lucide-react' // Using lucide-react for icons
 
+// Define the structure for dashboard items, including icons
 const items = [
   {
-    title: '👤 Membros',
-    description: 'Veja todos os integrantes do grupo de louvor',
+    title: 'Membros',
+    description: 'Veja todos os integrantes do grupo de louvor.',
     href: '/home/membros',
-    color: 'bg-blue-100',
+    icon: Users,
+    color: 'from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200',
   },
   {
-    title: '🎵 Músicas',
-    description: 'Visualize todas as músicas disponíveis',
+    title: 'Músicas',
+    description: 'Explore o repertório completo de músicas.',
     href: '/home/musicas',
-    color: 'bg-green-100',
+    icon: Music,
+    color: 'from-green-50 to-green-100 hover:from-green-100 hover:to-green-200',
   },
   {
-    title: '📆 Escalas',
-    description: 'Acompanhe as escalas de cada domingo',
+    title: 'Escalas',
+    description: 'Acompanhe as próximas escalas e seu histórico.',
     href: '/home/escalas',
-    color: 'bg-yellow-100',
+    icon: Calendar,
+    color: 'from-yellow-50 to-yellow-100 hover:from-yellow-100 hover:to-yellow-200',
   },
+  // Example: Add a link to profile if needed
+  // {
+  //   title: 'Meu Perfil',
+  //   description: 'Gerencie suas informações pessoais.',
+  //   href: '/home/perfil',
+  //   icon: UserCircle,
+  //   color: 'from-purple-50 to-purple-100 hover:from-purple-100 hover:to-purple-200',
+  // },
 ]
 
 const containerVariants = {
@@ -30,49 +44,64 @@ const containerVariants = {
   show: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.15,
+      staggerChildren: 0.1,
+      delayChildren: 0.2, // Add a small delay for the container itself
     },
   },
 }
 
-const cardVariants = {
-  hidden: { opacity: 0, y: 30 },
-  show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 120 } },
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 100 } },
 }
 
-export default function HomeDashboard() {
+export default function HomeDashboardImproved() {
+  // Placeholder for user name - replace with actual user data fetching if available
+  const userName = "Membro"; 
+
   return (
     <motion.main
-      className="p-6 max-w-3xl mx-auto"
+      className="p-4 md:p-6 max-w-4xl mx-auto space-y-8" // Increased max-width and spacing
       variants={containerVariants}
       initial="hidden"
       animate="show"
     >
-      <motion.h1
-        className="text-2xl font-bold mb-6"
-        variants={cardVariants}
-      >
-        Página Inicial
-      </motion.h1>
-      <motion.div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {items.map((item) => (
-          <motion.div
-            key={item.href}
-            variants={cardVariants}
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.98 }}
-          >
-            <Link href={item.href}>
-              <Card className={`cursor-pointer hover:shadow-lg transition ${item.color}`}>
-                <CardContent className="p-6 space-y-2">
-                  <h2 className="text-xl font-semibold">{item.title}</h2>
-                  <p className="text-sm text-gray-700">{item.description}</p>
+        {/* Welcome Section */}
+        <motion.div 
+          className="bg-gradient-to-r from-green-600 to-teal-700 text-white p-6 rounded-lg shadow-md" 
+          variants={itemVariants}
+        >
+          <div className="flex items-center space-x-3">
+            <Home size={32} />
+            <div>
+              <h1 className="text-2xl md:text-3xl font-bold">Bem-vindo(a), {userName}!</h1>
+              <p className="text-sm md:text-base text-green-100 mt-1">
+                Este é o seu painel do Grupo de Louvor da IPI Jac. Explore as seções abaixo.
+              </p>
+            </div>
+          </div>
+        </motion.div>
+  
+        {/* Dashboard Cards Grid */}
+        <motion.div className="grid grid-cols-1 md:grid-cols-2 gap-4" variants={itemVariants}>
+          {items.map((item) => (
+            <Link key={item.title} href={item.href}>
+              <Card className={`h-full transition-colors duration-300 bg-gradient-to-br ${item.color}`}>
+                <CardContent className="p-6">
+                  <div className="flex items-start space-x-4">
+                    <item.icon className="w-8 h-8" />
+                    <div>
+                      <h2 className="font-semibold text-xl">{item.title}</h2>
+                      <p className="text-gray-600 mt-1">{item.description}</p>
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
             </Link>
-          </motion.div>
-        ))}
-      </motion.div>
-    </motion.main>
-  )
-}
+          ))}
+        </motion.div>
+      </motion.main>
+
+ 
+      )
+    } 
