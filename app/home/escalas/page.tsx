@@ -152,16 +152,16 @@ export default function ResumoEscalasPage() {
   // Renderizar esqueletos de carregamento
   const renderSkeletons = () => {
     return Array(3).fill(0).map((_, index) => (
-      // Adjusted skeleton to match new card size
-      <li key={`skeleton-${index}`} className="border rounded-lg p-6 md:p-8 shadow-sm bg-white animate-pulse">
-        <div className="h-8 bg-gray-200 rounded w-3/4 mb-6"></div> {/* Increased height/margin */}
-        <div className="space-y-4"> {/* Increased spacing */}
-          <div className="h-6 bg-gray-200 rounded w-1/2 mb-3"></div> {/* Increased height/margin */}
+      // Adjusted skeleton to match new card size and spacing
+      <li key={`skeleton-${index}`} className="border rounded-lg p-6 shadow-sm bg-white animate-pulse">
+        <div className="h-8 bg-gray-200 rounded w-3/4 mb-6"></div>
+        <div className="space-y-4">
+          <div className="h-6 bg-gray-200 rounded w-1/2 mb-3"></div>
           <div className="h-6 bg-gray-200 rounded w-1/3"></div>
           <div className="h-6 bg-gray-200 rounded w-2/3"></div>
         </div>
-        <div className="mt-5 space-y-4"> {/* Increased spacing */}
-          <div className="h-6 bg-gray-200 rounded w-1/4 mb-3"></div> {/* Increased height/margin */}
+        <div className="mt-5 space-y-4">
+          <div className="h-6 bg-gray-200 rounded w-1/4 mb-3"></div>
           <div className="h-6 bg-gray-200 rounded w-1/2"></div>
           <div className="h-6 bg-gray-200 rounded w-2/5"></div>
         </div>
@@ -170,7 +170,7 @@ export default function ResumoEscalasPage() {
   }
 
   return (
-    <main className="max-w-3xl mx-auto p-4 space-y-6 md:space-y-8"> {/* Increased spacing on larger screens */}
+    <main className="max-w-4xl mx-auto p-4 space-y-6 md:space-y-8"> {/* Increased max-width */}
       <h1 className="text-2xl md:text-3xl font-bold text-center text-gray-800">📋 Resumo das Escalas</h1>
 
       {error && (
@@ -180,7 +180,7 @@ export default function ResumoEscalasPage() {
       )}
 
       {isLoading ? (
-        <ul className="space-y-6 md:space-y-8"> {/* Increased spacing */}
+        <ul className="space-y-6 md:space-y-8">
           {renderSkeletons()}
         </ul>
       ) : escalas.length === 0 ? (
@@ -191,7 +191,7 @@ export default function ResumoEscalasPage() {
           <p className="mt-4 text-gray-600">Nenhuma escala cadastrada ainda.</p>
         </div>
       ) : (
-        <ul className="space-y-6 md:space-y-8"> {/* Increased spacing */}
+        <ul className="space-y-6 md:space-y-8">
           {escalas.map((escala) => {
             let members: Record<string, string | string[]> = {};
             let songs: string[] = [];
@@ -208,12 +208,11 @@ export default function ResumoEscalasPage() {
             return (
               <li
                 key={escala.$id}
-                className="border border-gray-200 rounded-lg p-6 md:p-8 shadow-sm bg-white hover:shadow-md transition-shadow duration-300 space-y-5 md:space-y-6" 
+                // ADJUSTED PADDING, REMOVED EXCESSIVE SPACING
+                className="border border-gray-200 rounded-lg p-6 shadow-sm bg-white hover:shadow-md transition-shadow duration-300 space-y-4" 
               >
-                {/* SIGNIFICANTLY INCREASED PADDING AND SPACING */}
-                {/* Header: Date and Period */}
-                {/* INCREASED PADDING AND FONT SIZE */}
-                <div className="font-semibold text-xl md:text-2xl bg-gradient-to-r from-green-50 to-teal-50 p-4 rounded-md"> 
+                {/* Header: Date and Period - Adjusted font size */}
+                <div className="font-semibold text-lg md:text-xl bg-gradient-to-r from-green-50 to-teal-50 p-3 rounded-md"> 
                   <span className="mr-2">📅</span>
                   {displayDate} - {escala.period === 'manhã'
                     ? <span className="text-amber-600">🌅 Manhã (EBD)</span>
@@ -222,13 +221,13 @@ export default function ResumoEscalasPage() {
 
                 {/* Music Section - ORDERED LIST */}
                 <div>
-                  {/* INCREASED FONT SIZE AND MARGIN */}
-                  <strong className="flex items-center text-lg md:text-xl text-teal-700 mb-3"> 
+                  {/* Adjusted font size and margin */}
+                  <strong className="flex items-center text-base md:text-lg text-teal-700 mb-2"> 
                     <span className="mr-2">🎶</span> Músicas (Ordem de execução):
                   </strong>
                   {Array.isArray(songs) && songs.length > 0 ? (
-                    // INCREASED SPACING AND BASE FONT SIZE, ADDED LEADING
-                    <ol className="ml-6 list-decimal list-inside space-y-2 text-base leading-relaxed text-gray-700"> 
+                    // REMOVED leading-relaxed, adjusted spacing and font size
+                    <ol className="ml-6 list-decimal list-inside space-y-1.5 text-sm md:text-base text-gray-700"> 
                       {songs.map((songTitle: string, i: number) => {
                         const musica = findMusicaByTitle(songTitle)
                         const slug = musica ? createSlug(musica.title) : createSlug(songTitle)
@@ -254,18 +253,18 @@ export default function ResumoEscalasPage() {
                       })}
                     </ol>
                   ) : (
-                    <p className="ml-6 text-base text-gray-500 italic">Nenhuma música selecionada.</p>
+                    <p className="ml-6 text-sm md:text-base text-gray-500 italic">Nenhuma música selecionada.</p>
                   )}
                 </div>
 
                 {/* Team Section */}
                 <div>
-                  {/* INCREASED FONT SIZE AND MARGIN */}
-                  <strong className="flex items-center text-lg md:text-xl text-teal-700 mb-3"> 
+                  {/* Adjusted font size and margin */}
+                  <strong className="flex items-center text-base md:text-lg text-teal-700 mb-2"> 
                     <span className="mr-2">👥</span> Equipe escalada:
                   </strong>
-                  {/* INCREASED GAP AND BASE FONT SIZE, ADDED LEADING */}
-                  <ul className="ml-6 grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3 text-base leading-relaxed text-gray-700"> 
+                  {/* REMOVED leading-relaxed, adjusted gap and font size */}
+                  <ul className="ml-6 grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-2 text-sm md:text-base text-gray-700"> 
                     {sortedRoles
                       .filter(role => {
                           const memberValue = members[role];
@@ -275,9 +274,9 @@ export default function ResumoEscalasPage() {
                         const memberValue = members[role];
                         const formattedNames = formatNames(memberValue);
                         return (
-                          <li key={role} className="flex items-start">
+                          <li key={role} className="flex items-start break-words"> {/* Added break-words */}
                             <span className="font-medium mr-2 whitespace-nowrap">{roleLabels[role] || role}:</span>
-                            <span>{formattedNames}</span>
+                            <span className="min-w-0">{formattedNames}</span> {/* Added min-w-0 for better wrapping */} 
                           </li>
                         );
                     })}
