@@ -221,42 +221,40 @@ export default function ResumoEscalasPage() {
                 </div>
 
                 {/* Music Section - ORDERED LIST */}
-                <div>
-                  <strong className="flex items-center text-base md:text-lg text-teal-700 mb-2"> 
-                    <span className="mr-2">🎶</span> Músicas (Ordem de execução):
-                  </strong>
-                  {Array.isArray(songs) && songs.length > 0 ? (
-                    // REMOVED ml-6, using list-inside for indentation
-                    <ol className="list-decimal list-inside space-y-1.5 text-sm md:text-base text-gray-700"> 
-                      {songs.map((songTitle: string, i: number) => {
-                        const musica = findMusicaByTitle(songTitle)
-                        const slug = musica ? createSlug(musica.title) : createSlug(songTitle)
-                        return (
-                          <li key={i} className="group">
-                            <Link
-                              href={`/musicas/${slug}`}
-                              className="inline-flex items-center hover:text-teal-600 transition-colors group-hover:underline"
-                            >
-                              {songTitle}
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                className="h-4 w-4 ml-1.5 opacity-0 group-hover:opacity-100 transition-opacity"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                              >
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                              </svg>
-                            </Link>
-                          </li>
-                        )
-                      })}
-                    </ol>
-                  ) : (
-                    // REMOVED ml-6
-                    <p className="text-sm md:text-base text-gray-500 italic">Nenhuma música selecionada.</p>
-                  )}
-                </div>
+<div>
+  <strong className="flex items-center text-base md:text-lg text-teal-700 mb-2"> 
+    <span className="mr-2">🎶</span> Músicas (Ordem de execução):
+  </strong>
+  {Array.isArray(songs) && songs.length > 0 ? (
+    <ol className="list-decimal list-inside space-y-1.5 text-sm md:text-base text-gray-700"> 
+      {songs.map((songTitle: string, i: number) => {
+        const musica = findMusicaByTitle(songTitle)
+        const slug = musica ? createSlug(musica.title) : createSlug(songTitle)
+        return (
+          <li key={i}>
+            <Link
+              href={`/musicas/${slug}`}
+              className="inline-flex items-center gap-1 text-teal-700 font-medium underline underline-offset-2 active:scale-95 transition-transform"
+            >
+              {songTitle}
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+            </Link>
+          </li>
+        )
+      })}
+    </ol>
+  ) : (
+    <p className="text-sm md:text-base text-gray-500 italic">Nenhuma música selecionada.</p>
+  )}
+</div>
 
                 {/* Team Section */}
                 <div>
