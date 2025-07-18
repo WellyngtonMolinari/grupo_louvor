@@ -37,10 +37,9 @@ export default function HomeLayout({
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 py-8">
-        <div className="bg-white rounded-lg shadow-sm p-6">
-          {children}
-        </div>
+      {/* AJUSTE PRINCIPAL: Removido o container extra que limitava o tamanho dos cards */}
+      <main className="px-4 py-8">
+        {children}
       </main>
 
       <footer className="bg-gradient-to-r from-green-600 to-teal-700 text-white shadow-md py-4 mt-auto">
@@ -52,4 +51,3 @@ export default function HomeLayout({
     </div>
   )
 }
-
