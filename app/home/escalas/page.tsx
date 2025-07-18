@@ -151,47 +151,47 @@ export default function ResumoEscalasPage() {
   // Renderizar esqueletos de carregamento
   const renderSkeletons = () => {
     return Array(3).fill(0).map((_, index) => (
-      // Increased skeleton size to match new card dimensions
-      <li key={`skeleton-${index}`} className="border rounded-lg p-8 shadow-sm bg-white animate-pulse">
-        <div className="h-10 bg-gray-200 rounded w-3/4 mb-8"></div>
-        <div className="space-y-6">
-          <div className="h-8 bg-gray-200 rounded w-1/2 mb-4"></div>
-          <div className="h-8 bg-gray-200 rounded w-1/3"></div>
-          <div className="h-8 bg-gray-200 rounded w-2/3"></div>
+      // Skeleton ajustado para as novas proporções
+      <li key={`skeleton-${index}`} className="border rounded-lg p-6 shadow-sm bg-white animate-pulse">
+        <div className="h-8 bg-gray-200 rounded w-3/4 mb-6"></div>
+        <div className="space-y-4">
+          <div className="h-6 bg-gray-200 rounded w-1/2 mb-3"></div>
+          <div className="h-6 bg-gray-200 rounded w-1/3"></div>
+          <div className="h-6 bg-gray-200 rounded w-2/3"></div>
         </div>
-        <div className="mt-6 space-y-6">
-          <div className="h-8 bg-gray-200 rounded w-1/4 mb-4"></div>
-          <div className="h-8 bg-gray-200 rounded w-1/2"></div>
-          <div className="h-8 bg-gray-200 rounded w-2/5"></div>
+        <div className="mt-5 space-y-4">
+          <div className="h-6 bg-gray-200 rounded w-1/4 mb-3"></div>
+          <div className="h-6 bg-gray-200 rounded w-1/2"></div>
+          <div className="h-6 bg-gray-200 rounded w-2/5"></div>
         </div>
       </li>
     ))
   }
 
   return (
-    // INCREASED MAX-WIDTH FOR LARGER CARDS
-    <main className="max-w-6xl mx-auto p-6 space-y-8 md:space-y-10"> 
+    // CONTAINER AJUSTADO: Mantém largura máxima controlada mas permite melhor uso do espaço
+    <main className="max-w-5xl mx-auto p-4 space-y-6 md:space-y-8"> 
       <h1 className="text-3xl md:text-4xl font-bold text-center text-gray-800">📋 Resumo das Escalas</h1>
 
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-6 py-4 rounded-lg text-center text-lg" role="alert">
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-center text-lg" role="alert">
           <span className="block sm:inline">{error}</span>
         </div>
       )}
 
       {isLoading ? (
-        <ul className="space-y-8 md:space-y-10">
+        <ul className="space-y-6 md:space-y-8">
           {renderSkeletons()}
         </ul>
       ) : escalas.length === 0 ? (
-        <div className="text-center py-16 bg-white rounded-lg shadow-sm">
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-16 w-16 mx-auto text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <div className="text-center py-12 bg-white rounded-lg shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 mx-auto text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
           </svg>
-          <p className="mt-6 text-xl text-gray-600">Nenhuma escala cadastrada ainda.</p>
+          <p className="mt-4 text-xl text-gray-600">Nenhuma escala cadastrada ainda.</p>
         </div>
       ) : (
-        <ul className="space-y-8 md:space-y-10">
+        <ul className="space-y-6 md:space-y-8">
           {escalas.map((escala) => {
             let members: Record<string, string | string[]> = {};
             let songs: string[] = [];
@@ -208,21 +208,21 @@ export default function ResumoEscalasPage() {
             return (
               <li
                 key={escala.$id}
-                // INCREASED PADDING AND SPACING FOR LARGER CARDS
-                className="border border-gray-200 rounded-lg p-8 shadow-sm bg-white hover:shadow-md transition-shadow duration-300 space-y-6" 
+                // PADDING AJUSTADO: Mantém bom espaçamento sem exagerar
+                className="border border-gray-200 rounded-lg p-6 shadow-sm bg-white hover:shadow-md transition-shadow duration-300 space-y-5" 
               >
-                {/* Header: Date and Period - INCREASED FONT SIZE */}
+                {/* Header: Date and Period - FONTE AUMENTADA MAS PROPORCIONADA */}
                 <div className="font-semibold text-xl md:text-2xl bg-gradient-to-r from-green-50 to-teal-50 p-4 rounded-md"> 
-                  <span className="mr-3">📅</span>
+                  <span className="mr-2">📅</span>
                   {displayDate} - {escala.period === 'manhã'
                     ? <span className="text-amber-600">🌅 Manhã (EBD)</span>
                     : <span className="text-indigo-600">🌙 Noite (Culto Adoração)</span>}
                 </div>
 
-                {/* Music Section - INCREASED FONT SIZES */}
+                {/* Music Section - FONTES AUMENTADAS */}
                 <div>
-                  <strong className="flex items-center text-lg md:text-xl text-teal-700 mb-4"> 
-                    <span className="mr-3">🎶</span> Músicas (Ordem de execução):
+                  <strong className="flex items-center text-lg md:text-xl text-teal-700 mb-3"> 
+                    <span className="mr-2">🎶</span> Músicas (Ordem de execução):
                   </strong>
                   {Array.isArray(songs) && songs.length > 0 ? (
                     <ol className="list-decimal list-inside space-y-2 text-base md:text-lg text-gray-700"> 
@@ -233,12 +233,12 @@ export default function ResumoEscalasPage() {
                           <li key={i}>
                             <Link
                               href={`/musicas/${slug}`}
-                              className="inline-flex items-center gap-2 text-teal-700 font-medium underline underline-offset-2 active:scale-95 transition-transform"
+                              className="inline-flex items-center gap-1 text-teal-700 font-medium underline underline-offset-2 active:scale-95 transition-transform"
                             >
                               {songTitle}
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
-                                className="h-5 w-5"
+                                className="h-4 w-4"
                                 fill="none"
                                 viewBox="0 0 24 24"
                                 stroke="currentColor"
@@ -255,13 +255,13 @@ export default function ResumoEscalasPage() {
                   )}
                 </div>
 
-                {/* Team Section - INCREASED FONT SIZES */}
+                {/* Team Section - FONTES AUMENTADAS */}
                 <div>
-                  <strong className="flex items-center text-lg md:text-xl text-teal-700 mb-4"> 
-                    <span className="mr-3">👥</span> Equipe escalada:
+                  <strong className="flex items-center text-lg md:text-xl text-teal-700 mb-3"> 
+                    <span className="mr-2">👥</span> Equipe escalada:
                   </strong>
-                  {/* INCREASED SPACING AND FONT SIZE */}
-                  <ul className="grid grid-cols-1 gap-x-6 gap-y-3 text-base md:text-lg text-gray-700"> 
+                  {/* ESPAÇAMENTO AJUSTADO */}
+                  <ul className="grid grid-cols-1 gap-x-4 gap-y-2 text-base md:text-lg text-gray-700"> 
                     {sortedRoles
                       .filter(role => {
                           const memberValue = members[role];
@@ -272,7 +272,7 @@ export default function ResumoEscalasPage() {
                         const formattedNames = formatNames(memberValue);
                         return (
                           <li key={role} className="flex items-start break-words"> 
-                            <span className="font-medium mr-3 whitespace-nowrap">{roleLabels[role] || role}:</span>
+                            <span className="font-medium mr-2 whitespace-nowrap">{roleLabels[role] || role}:</span>
                             <span className="min-w-0">{formattedNames}</span> 
                           </li>
                         );
