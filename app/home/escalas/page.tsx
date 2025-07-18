@@ -219,9 +219,9 @@ export default function ResumoEscalasPage() {
                     : <span className="text-indigo-600">🌙 Noite (Culto Adoração)</span>}
                 </div>
 
-                {/* Music Section - FONTES AUMENTADAS */}
+                {/* Music Section - TÍTULO COM COR DIFERENTE DOS LINKS */}
                 <div>
-                  <strong className="flex items-center text-lg md:text-xl text-teal-700 mb-3"> 
+                  <strong className="flex items-center text-lg md:text-xl text-gray-800 mb-3"> 
                     <span className="mr-2">🎶</span> Músicas (Ordem de execução):
                   </strong>
                   {Array.isArray(songs) && songs.length > 0 ? (
@@ -233,7 +233,7 @@ export default function ResumoEscalasPage() {
                           <li key={i}>
                             <Link
                               href={`/musicas/${slug}`}
-                              className="inline-flex items-center gap-1 text-teal-700 font-medium underline underline-offset-2 active:scale-95 transition-transform"
+                              className="inline-flex items-center gap-1 text-teal-700 font-medium underline underline-offset-2 active:scale-95 transition-transform hover:text-teal-800"
                             >
                               {songTitle}
                               <svg
@@ -255,7 +255,7 @@ export default function ResumoEscalasPage() {
                   )}
                 </div>
 
-                {/* Team Section - FONTES AUMENTADAS */}
+                {/* Team Section - MANTÉM COR ORIGINAL */}
                 <div>
                   <strong className="flex items-center text-lg md:text-xl text-teal-700 mb-3"> 
                     <span className="mr-2">👥</span> Equipe escalada:
