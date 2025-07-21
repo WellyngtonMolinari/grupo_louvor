@@ -1,4 +1,3 @@
-
 'use client'
 
 import { useEffect, useState, useCallback } from 'react'
@@ -125,7 +124,7 @@ export default function EscalasAdminPage() {
       const [resEscalas, resMembros, resMusicas] = await Promise.all([
         databases.listDocuments(databaseId, collectionId, [Query.orderDesc('$createdAt')]),
         databases.listDocuments(databaseId, membrosCollectionId),
-        databases.listDocuments(databaseId, musicasCollectionId, [Query.orderAsc('title')]),
+        databases.listDocuments(databaseId, musicasCollectionId, [Query.orderAsc("title"), Query.limit(100000)]),
       ]);
       // Add basic validation if needed before setting state
       setEscalas((resEscalas.documents as unknown as Escala[]) || []);
@@ -462,7 +461,7 @@ export default function EscalasAdminPage() {
                       </button>
                     </div>
                   </div>
-                  
+
                   {/* Songs List (Numbered) */}
                   <div>
                     <strong className="text-sm font-medium text-gray-700 block mb-1">🎶 Músicas (Ordem de execução):</strong>
