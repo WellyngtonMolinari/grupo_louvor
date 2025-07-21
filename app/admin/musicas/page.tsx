@@ -1,3 +1,4 @@
+
 'use client'
 
 import { useEffect, useState } from 'react'
@@ -11,24 +12,25 @@ const collectionId = '683a47460009c3f3aaba'
 interface Musica {
   $id: string
   title: string
-  artist?: string // Campo de artista adicionado
+  artist?: string
   key: string
-  link?: string // Link agora é opcional
-  lyrics?: string // Letra agora é opcional
-  chords?: string // Cifras agora são opcionais
-  bpm?: number // Novo campo opcional para BPM
-  capo?: number // Novo campo opcional para capotraste
-  notes?: string // Novo campo opcional para observações
+  link?: string
+  lyrics?: string
+  chords?: string
+  bpm?: number
+  capo?: number
+  notes?: string
+  slug: string // Adicionado o campo slug
 }
 
 // Função para detectar o tipo de link
 function detectLinkType(url: string): { type: 'youtube' | 'spotify' | 'other', id: string | null } {
   if (!url) return { type: 'other', id: null };
-  
+
   // Detectar YouTube
   if (url.includes('youtube.com') || url.includes('youtu.be')) {
     let id = null;
-    
+
     // Formato youtu.be/ID
     if (url.includes('youtu.be/')) {
       id = url.split('youtu.be/')[1]?.split('?')[0];
@@ -41,22 +43,22 @@ function detectLinkType(url: string): { type: 'youtube' | 'spotify' | 'other', i
     else if (url.includes('/embed/')) {
       id = url.split('/embed/')[1]?.split('?')[0];
     }
-    
+
     return { type: 'youtube', id };
   }
-  
+
   // Detectar Spotify
   if (url.includes('spotify.com')) {
     let id = null;
-    
+
     // Formato spotify.com/track/ID
     if (url.includes('/track/')) {
       id = url.split('/track/')[1]?.split('?')[0];
     }
-    
+
     return { type: 'spotify', id };
   }
-  
+
   // Outro tipo de link
   return { type: 'other', id: null };
 }
@@ -65,12 +67,12 @@ function detectLinkType(url: string): { type: 'youtube' | 'spotify' | 'other', i
 function createSlug(title: string): string {
   return title
     .toLowerCase()
-    .normalize('NFD') // Normaliza caracteres acentuados
-    .replace(/[\u0300-\u036f]/g, '') // Remove acentos
-    .replace(/[^\w\s-]/g, '') // Remove caracteres especiais
-    .replace(/\s+/g, '-') // Substitui espaços por hífens
-    .replace(/--+/g, '-') // Remove hífens duplicados
-    .trim(); // Remove espaços no início e fim
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\w\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/--+/g, '-')
+    .trim();
 }
 
 export default function MusicasAdminPage() {
@@ -107,13 +109,17 @@ export default function MusicasAdminPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError(null);
-    
+
+    // Gerar o slug a partir do título
+    const generatedSlug = createSlug(title);
+
     // Preparar dados, incluindo campos opcionais apenas se tiverem valor
     const data: Partial<Musica> = { 
-      title, 
-      key 
+      title,
+      key,
+      slug: generatedSlug // Adicionando o slug gerado
     }
-    
+
     // Adicionar campos opcionais apenas se tiverem valor
     if (artist.trim()) data.artist = artist.trim();
     if (link.trim()) data.link = link.trim();
@@ -125,7 +131,7 @@ export default function MusicasAdminPage() {
 
     try {
       setIsLoading(true);
-      
+
       if (editId) {
         // Atualizar música existente
         await databases.updateDocument(databaseId, collectionId, editId, data)
@@ -140,7 +146,7 @@ export default function MusicasAdminPage() {
       getMusicas()
     } catch (err) {
       console.error("Erro ao salvar música:", err)
-      setError("Falha ao salvar a música. Verifique se todos os campos necessários existem no banco de dados (title, key, artist, link, lyrics, chords, bpm, capo, notes).")
+      setError("Falha ao salvar a música. Verifique se todos os campos necessários existem no banco de dados (title, key, artist, link, lyrics, chords, bpm, capo, notes, slug).")
     } finally {
       setIsLoading(false);
     }
@@ -170,8 +176,8 @@ export default function MusicasAdminPage() {
     setBpm(musica.bpm)
     setCapo(musica.capo)
     setNotes(musica.notes || '')
-    setShowAdvancedFields(true) // Mostrar campos avançados ao editar
-    
+    setShowAdvancedFields(true)
+
     // Rolar para o topo para ver o formulário
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -182,12 +188,12 @@ export default function MusicasAdminPage() {
       try {
         setIsLoading(true);
         await databases.deleteDocument(databaseId, collectionId, id)
-        
+
         // Se estiver editando a música que foi excluída, limpar o formulário
         if (editId === id) {
           resetForm();
         }
-        
+
         getMusicas()
       } catch (err) {
         console.error("Erro ao excluir música:", err)
@@ -223,7 +229,7 @@ export default function MusicasAdminPage() {
 
       <div className="bg-white shadow-sm rounded-lg p-6">
         <h2 className="text-lg font-semibold mb-4">{editId ? '✏️ Editar Música' : '➕ Adicionar Nova Música'}</h2>
-        
+
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Título da música - obrigatório */}
@@ -242,7 +248,7 @@ export default function MusicasAdminPage() {
                 disabled={isLoading}
               />
             </div>
-            
+
             {/* Artista - opcional */}
             <div>
               <label htmlFor="artist" className="block text-sm font-medium text-gray-700 mb-1">
@@ -259,7 +265,7 @@ export default function MusicasAdminPage() {
               />
             </div>
           </div>
-          
+
           {/* Tom - obrigatório */}
           <div>
             <label htmlFor="key" className="block text-sm font-medium text-gray-700 mb-1">
@@ -288,7 +294,7 @@ export default function MusicasAdminPage() {
               <option value="B">B (Si)</option>
             </select>
           </div>
-          
+
           {/* Link - opcional */}
           <div>
             <label htmlFor="link" className="block text-sm font-medium text-gray-700 mb-1">
@@ -311,7 +317,7 @@ export default function MusicasAdminPage() {
               </div>
             )}
           </div>
-          
+
           <div className="border-t border-gray-200 pt-4">
             <button 
               type="button" 
@@ -321,7 +327,7 @@ export default function MusicasAdminPage() {
               {showAdvancedFields ? '▼ Ocultar campos avançados' : '▶ Mostrar campos avançados'}
             </button>
           </div>
-          
+
           {showAdvancedFields && (
             <>
               {/* Campos extras agora incluem BPM e Capo */}
@@ -343,7 +349,7 @@ export default function MusicasAdminPage() {
                     disabled={isLoading}
                   />
                 </div>
-                
+
                 {/* Capotraste - opcional */}
                 <div>
                   <label htmlFor="capo" className="block text-sm font-medium text-gray-700 mb-1">
@@ -362,7 +368,7 @@ export default function MusicasAdminPage() {
                   />
                 </div>
               </div>
-              
+
               {/* Letra - opcional */}
               <div>
                 <label htmlFor="lyrics" className="block text-sm font-medium text-gray-700 mb-1">
@@ -378,7 +384,7 @@ export default function MusicasAdminPage() {
                   disabled={isLoading}
                 />
               </div>
-              
+
               {/* Cifras - opcional */}
               <div>
                 <label htmlFor="chords" className="block text-sm font-medium text-gray-700 mb-1">
@@ -394,7 +400,7 @@ export default function MusicasAdminPage() {
                   disabled={isLoading}
                 />
               </div>
-              
+
               {/* Observações - opcional */}
               <div>
                 <label htmlFor="notes" className="block text-sm font-medium text-gray-700 mb-1">
@@ -412,7 +418,7 @@ export default function MusicasAdminPage() {
               </div>
             </>
           )}
-          
+
           <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-200">
             {editId && (
               <button
@@ -438,7 +444,7 @@ export default function MusicasAdminPage() {
       <div className="bg-white shadow-sm rounded-lg p-6">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
           <h2 className="text-xl font-semibold">🎶 Músicas Cadastradas</h2>
-          
+
           {/* Campo de busca */}
           <div className="relative w-full sm:w-auto">
             <input
@@ -455,7 +461,7 @@ export default function MusicasAdminPage() {
             </div>
           </div>
         </div>
-        
+
         {isLoading && musicas.length === 0 ? (
           <div className="text-center py-12 text-gray-500">Carregando músicas...</div>
         ) : filteredMusicas.length === 0 ? (
@@ -465,9 +471,10 @@ export default function MusicasAdminPage() {
         ) : (
           <div className="space-y-6">
             {filteredMusicas.map((musica) => {
+              // Usar musica.slug diretamente
+              const slug = musica.slug;
               const linkInfo = detectLinkType(musica.link || '');
-              const slug = createSlug(musica.title);
-              
+
               return (
                 <div key={musica.$id} className="border border-gray-200 rounded-lg p-6 bg-white shadow-sm">
                   <div className="flex flex-col gap-4">
@@ -478,7 +485,7 @@ export default function MusicasAdminPage() {
                         <span className="mr-4">🎵 Tom: {musica.key}</span>
                       </div>
                     </div>
-                    
+
                     {/* Botões em disposição vertical no mobile, horizontal no desktop */}
                     <div className="flex flex-col sm:flex-row gap-2">
                       {/* Link para ouvir a música */}
@@ -521,10 +528,10 @@ export default function MusicasAdminPage() {
                           )}
                         </a>
                       )}
-                      
+
                       {/* Botão para futura página de visualização */}
                       <Link 
-                        href={`/musicas/${slug}`} // Caminho para página exclusiva
+                        href={`/musicas/${slug}`} // Usando o slug do banco de dados
                         className="inline-flex items-center justify-center bg-blue-100 text-blue-700 hover:bg-blue-200 px-3 py-1 rounded-full text-sm font-medium"
                       >
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -533,7 +540,7 @@ export default function MusicasAdminPage() {
                         </svg>
                         Ver
                       </Link>
-                      
+
                       <button
                         onClick={() => handleEdit(musica)}
                         className="inline-flex items-center justify-center bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded-full text-sm font-medium"
@@ -543,7 +550,7 @@ export default function MusicasAdminPage() {
                         </svg>
                         Editar
                       </button>
-                      
+
                       <button
                         onClick={() => handleDelete(musica.$id)}
                         className="inline-flex items-center justify-center bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-full text-sm font-medium"
@@ -555,7 +562,7 @@ export default function MusicasAdminPage() {
                       </button>
                     </div>
                   </div>
-                  
+
                   {/* Conteúdo colapsável */}
                   <details className="mt-4">
                     <summary className="cursor-pointer text-sm font-medium text-gray-700 hover:text-gray-900 p-2 bg-gray-50 rounded">
@@ -573,28 +580,28 @@ export default function MusicasAdminPage() {
                           )}
                         </div>
                       )}
-                      
+
                       {musica.lyrics && (
                         <div>
                           <h4 className="text-sm font-medium text-gray-700">Letra:</h4>
                           <pre className="mt-2 bg-gray-50 p-4 text-sm whitespace-pre-wrap rounded border border-gray-200 max-h-80 overflow-y-auto font-mono">{musica.lyrics}</pre>
                         </div>
                       )}
-                      
+
                       {musica.chords && (
                         <div>
                           <h4 className="text-sm font-medium text-gray-700">Cifras:</h4>
                           <pre className="mt-2 bg-gray-50 p-4 text-sm whitespace-pre-wrap rounded border border-gray-200 max-h-80 overflow-y-auto font-mono">{musica.chords}</pre>
                         </div>
                       )}
-                      
+
                       {musica.notes && (
                         <div>
                           <h4 className="text-sm font-medium text-gray-700">Observações:</h4>
                           <p className="mt-2 text-sm text-gray-600 bg-gray-50 p-4 rounded border border-gray-200">{musica.notes}</p>
                         </div>
                       )}
-                      
+
                       {!musica.lyrics && !musica.chords && !musica.notes && !musica.bpm && !(musica.capo !== undefined && musica.capo > 0) && (
                         <p className="text-sm text-gray-500 italic p-4">Nenhum detalhe adicional disponível.</p>
                       )}
