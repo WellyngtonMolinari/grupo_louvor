@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react'
 import { databases } from '@/lib/appwrite'
+import { Query } from 'appwrite'
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 
@@ -19,16 +20,17 @@ interface Musica {
   bpm?: number
   capo?: number
   notes?: string
+  slug: string // Adicionado o campo slug
 }
 
 // Função para detectar o tipo de link
 function detectLinkType(url: string): { type: 'youtube' | 'spotify' | 'other', id: string | null } {
   if (!url) return { type: 'other', id: null };
-  
+
   // Detectar YouTube
   if (url.includes('youtube.com') || url.includes('youtu.be')) {
     let id = null;
-    
+
     // Formato youtu.be/ID
     if (url.includes('youtu.be/')) {
       id = url.split('youtu.be/')[1]?.split('?')[0];
@@ -41,43 +43,31 @@ function detectLinkType(url: string): { type: 'youtube' | 'spotify' | 'other', i
     else if (url.includes('/embed/')) {
       id = url.split('/embed/')[1]?.split('?')[0];
     }
-    
+
     return { type: 'youtube', id };
   }
-  
+
   // Detectar Spotify
   if (url.includes('spotify.com')) {
     let id = null;
-    
+
     // Formato spotify.com/track/ID
     if (url.includes('/track/')) {
       id = url.split('/track/')[1]?.split('?')[0];
     }
-    
+
     return { type: 'spotify', id };
   }
-  
+
   // Outro tipo de link
   return { type: 'other', id: null };
-}
-
-// Função para criar slug a partir do título
-function createSlug(title: string): string {
-  return title
-    .toLowerCase()
-    .normalize('NFD') // Normaliza caracteres acentuados
-    .replace(/[\u0300-\u036f]/g, '') // Remove acentos
-    .replace(/[^\w\s-]/g, '') // Remove caracteres especiais
-    .replace(/\s+/g, '-') // Substitui espaços por hífens
-    .replace(/--+/g, '-') // Remove hífens duplicados
-    .trim(); // Remove espaços no início e fim
 }
 
 export default function MusicaDetalhesPage() {
   const params = useParams();
   const router = useRouter();
   const slug = params?.slug as string;
-  
+
   const [musica, setMusica] = useState<Musica | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -85,20 +75,20 @@ export default function MusicaDetalhesPage() {
   // Usando useCallback para evitar o aviso do ESLint
   const getMusica = useCallback(async () => {
     if (!slug) return;
-    
+
     setIsLoading(true);
     setError(null);
-    
+
     try {
-      // Buscar todas as músicas e encontrar a que corresponde ao slug
-      const res = await databases.listDocuments(databaseId, collectionId);
-      const musicas = res.documents as unknown as Musica[];
-      
-      // Encontrar a música que corresponde ao slug
-      const musicaEncontrada = musicas.find(m => createSlug(m.title) === slug);
-      
-      if (musicaEncontrada) {
-        setMusica(musicaEncontrada);
+      // Buscar música diretamente pelo slug usando Query.equal
+      const res = await databases.listDocuments(
+        databaseId, 
+        collectionId, 
+        [Query.equal('slug', slug)]
+      );
+
+      if (res.documents.length > 0) {
+        setMusica(res.documents[0] as unknown as Musica);
       } else {
         setError("Música não encontrada");
       }
@@ -181,26 +171,26 @@ export default function MusicaDetalhesPage() {
               </p>
             )}
           </div>
-          
+
           {/* Informações principais */}
           <div className="p-6">
             <div className="flex flex-wrap gap-4 mb-6">
               <div className="bg-blue-50 px-4 py-2 rounded-full text-blue-800 font-medium">
                 <span className="inline-block mr-1">🎵</span> Tom: {musica.key}
               </div>
-              
+
               {musica.bpm !== undefined && (
                 <div className="bg-purple-50 px-4 py-2 rounded-full text-purple-800 font-medium">
                   <span className="inline-block mr-1">⏱️</span> {musica.bpm} BPM
                 </div>
               )}
-              
+
               {musica.capo !== undefined && musica.capo > 0 && (
                 <div className="bg-amber-50 px-4 py-2 rounded-full text-amber-800 font-medium">
                   <span className="inline-block mr-1">🎸</span> Capo: {musica.capo} casa
                 </div>
               )}
-              
+
               {musica.link && (
                 <a 
                   href={musica.link} 
@@ -241,7 +231,7 @@ export default function MusicaDetalhesPage() {
                 </a>
               )}
             </div>
-            
+
             {/* Incorporar vídeo do YouTube se disponível */}
             {linkInfo.type === 'youtube' && linkInfo.id && (
               <div className="mb-8">
@@ -256,7 +246,7 @@ export default function MusicaDetalhesPage() {
                 </div>
               </div>
             )}
-            
+
             {/* Conteúdo principal */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               {/* Letra */}
@@ -270,7 +260,7 @@ export default function MusicaDetalhesPage() {
                   </div>
                 </div>
               )}
-              
+
               {/* Cifras */}
               {musica.chords && (
                 <div className="col-span-1">
@@ -283,7 +273,7 @@ export default function MusicaDetalhesPage() {
                 </div>
               )}
             </div>
-            
+
             {/* Observações */}
             {musica.notes && (
               <div className="mt-8">
@@ -297,7 +287,7 @@ export default function MusicaDetalhesPage() {
             )}
           </div>
         </div>
-        
+
         {/* Botão de voltar (rodapé) */}
         <div className="text-center mb-8">
           <Link 
