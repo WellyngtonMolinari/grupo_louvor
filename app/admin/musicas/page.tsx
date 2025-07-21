@@ -96,7 +96,7 @@ export default function MusicasAdminPage() {
     setIsLoading(true);
     setError(null);
     try {
-      const res = await databases.listDocuments(databaseId, collectionId, [Query.orderDesc('$createdAt')])
+      const res = await databases.listDocuments(databaseId, collectionId, [Query.orderDesc("$createdAt"), Query.limit(100000)])
       setMusicas(res.documents as unknown as Musica[])
     } catch (err) {
       console.error("Erro ao buscar músicas:", err)
