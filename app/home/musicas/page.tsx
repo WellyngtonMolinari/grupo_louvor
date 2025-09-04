@@ -21,17 +21,17 @@ interface Musica {
 // Função para detectar o tipo de link
 function detectLinkType(url: string): { type: 'youtube' | 'spotify' | 'other', id: string | null } {
   if (!url) return { type: 'other', id: null };
-  
+
   // Detectar YouTube
   if (url.includes('youtube.com') || url.includes('youtu.be')) {
     return { type: 'youtube', id: null };
   }
-  
+
   // Detectar Spotify
   if (url.includes('spotify.com')) {
     return { type: 'spotify', id: null };
   }
-  
+
   // Outro tipo de link
   return { type: 'other', id: null };
 }
@@ -58,7 +58,7 @@ export default function MusicasPage() {
     setIsLoading(true);
     setError(null);
     try {
-      const res = await databases.listDocuments(databaseId, collectionId, [Query.orderDesc('$createdAt')])
+      const res = await databases.listDocuments(databaseId, collectionId, [Query.orderDesc("$createdAt"), Query.limit(100000)])
       setMusicas(res.documents as unknown as Musica[])
     } catch (err) {
       console.error("Erro ao buscar músicas:", err)
@@ -144,17 +144,17 @@ export default function MusicasPage() {
             {filteredMusicas.map((musica) => {
               const linkInfo = detectLinkType(musica.link || '');
               const slug = createSlug(musica.title);
-              
+
               return (
                 <div key={musica.$id} className="bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow duration-300">
                   <div className="p-5">
                     <h3 className="text-lg font-semibold text-gray-800 mb-1 line-clamp-1">{musica.title}</h3>
-                    
+
                     <div className="text-sm text-gray-600 mb-3">
                       {musica.artist && <span className="block">🎤 {musica.artist}</span>}
                       <span className="block">🎵 Tom: {musica.key}</span>
                     </div>
-                    
+
                     <div className="flex items-center justify-between mt-4">
                       <div className="flex space-x-2">
                         {musica.link && (
@@ -197,7 +197,7 @@ export default function MusicasPage() {
                           </a>
                         )}
                       </div>
-                      
+
                       <Link 
                         href={`/musicas/${slug}`}
                         className="inline-flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white px-4 py-1 rounded-full text-sm font-medium transition-colors"
@@ -215,7 +215,7 @@ export default function MusicasPage() {
             })}
           </div>
         )}
-        
+
         {/* Contador de resultados */}
         {!isLoading && filteredMusicas.length > 0 && (
           <div className="mt-6 text-center text-sm text-gray-500">
