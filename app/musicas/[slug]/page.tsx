@@ -20,46 +20,127 @@ interface Musica {
   bpm?: number
   capo?: number
   notes?: string
-  slug: string // Adicionado o campo slug
+  slug: string
+}
+
+// Algoritmo de Transposição de Acordes
+const NOTAS_CROMATICAS = [
+  'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'
+];
+
+const EQUIVALENCIAS_ENARMONICAS = {
+  'C#': 'Db', 'Db': 'C#',
+  'D#': 'Eb', 'Eb': 'D#',
+  'F#': 'Gb', 'Gb': 'F#',
+  'G#': 'Ab', 'Ab': 'G#',
+  'A#': 'Bb', 'Bb': 'A#'
+};
+
+const TONS_MAIORES = ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'Db', 'Ab', 'Eb', 'Bb', 'F'];
+const TONS_MENORES = ['Am', 'Em', 'Bm', 'F#m', 'C#m', 'G#m', 'D#m', 'Bbm', 'Fm', 'Cm', 'Gm', 'Dm'];
+
+function normalizarNota(nota: string): string {
+  nota = nota.trim().toUpperCase();
+  const conversoes: { [key: string]: string } = {
+    'DO': 'C', 'RE': 'D', 'MI': 'E', 'FA': 'F', 'SOL': 'G', 'LA': 'A', 'SI': 'B'
+  };
+  return conversoes[nota] || nota;
+}
+
+function obterIndiceNota(nota: string): number {
+  nota = normalizarNota(nota);
+  let indice = NOTAS_CROMATICAS.indexOf(nota);
+  if (indice === -1 && EQUIVALENCIAS_ENARMONICAS[nota as keyof typeof EQUIVALENCIAS_ENARMONICAS]) {
+    indice = NOTAS_CROMATICAS.indexOf(EQUIVALENCIAS_ENARMONICAS[nota as keyof typeof EQUIVALENCIAS_ENARMONICAS]);
+  }
+  return indice;
+}
+
+function transporNota(nota: string, semitons: number): string {
+  const indiceOriginal = obterIndiceNota(nota);
+  if (indiceOriginal === -1) return nota;
+  const novoIndice = (indiceOriginal + semitons + 12) % 12;
+  return NOTAS_CROMATICAS[novoIndice];
+}
+
+function extrairNotaFundamental(acorde: string): string {
+  acorde = acorde.trim();
+  const match = acorde.match(/^([A-G][#b]?)/);
+  return match ? match[1] : acorde;
+}
+
+function extrairExtensaoAcorde(acorde: string): string {
+  const notaFundamental = extrairNotaFundamental(acorde);
+  return acorde.substring(notaFundamental.length);
+}
+
+function transporAcorde(acorde: string, semitons: number): string {
+  if (!acorde || acorde.trim() === '') return acorde;
+  const notaFundamental = extrairNotaFundamental(acorde);
+  const extensao = extrairExtensaoAcorde(acorde);
+  const notaTransposta = transporNota(notaFundamental, semitons);
+  return notaTransposta + extensao;
+}
+
+function transporCifra(cifra: string, semitons: number): string {
+  if (!cifra || semitons === 0) return cifra;
+  const padraoAcorde = /\b([A-G][#b]?)([^A-G\s]*?)(?=\s|$|[A-G][#b]?)/g;
+  return cifra.replace(padraoAcorde, (match, notaFundamental, extensao) => {
+    const acordeCompleto = notaFundamental + extensao;
+    return transporAcorde(acordeCompleto, semitons);
+  });
+}
+
+function transporTom(tomOriginal: string, semitons: number): string {
+  if (tomOriginal.endsWith('m')) {
+    const notaFundamental = tomOriginal.slice(0, -1);
+    const notaTransposta = transporNota(notaFundamental, semitons);
+    return notaTransposta + 'm';
+  }
+  return transporNota(tomOriginal, semitons);
+}
+
+function obterTodosOsTons(): string[] {
+  return [...TONS_MAIORES, ...TONS_MENORES];
+}
+
+function calcularDiferencaSemitons(tomOriginal: string, tomDestino: string): number {
+  const indiceOriginal = obterIndiceNota(tomOriginal.replace('m', ''));
+  const indiceDestino = obterIndiceNota(tomDestino.replace('m', ''));
+  
+  if (indiceOriginal === -1 || indiceDestino === -1) return 0;
+  
+  let diferenca = indiceDestino - indiceOriginal;
+  if (diferenca > 6) diferenca -= 12;
+  else if (diferenca < -6) diferenca += 12;
+  
+  return diferenca;
 }
 
 // Função para detectar o tipo de link
 function detectLinkType(url: string): { type: 'youtube' | 'spotify' | 'other', id: string | null } {
   if (!url) return { type: 'other', id: null };
 
-  // Detectar YouTube
   if (url.includes('youtube.com') || url.includes('youtu.be')) {
     let id = null;
-
-    // Formato youtu.be/ID
     if (url.includes('youtu.be/')) {
       id = url.split('youtu.be/')[1]?.split('?')[0];
-    } 
-    // Formato youtube.com/watch?v=ID
-    else if (url.includes('watch?v=')) {
+    } else if (url.includes('watch?v=')) {
       id = url.split('watch?v=')[1]?.split('&')[0];
-    }
-    // Formato youtube.com/embed/ID
-    else if (url.includes('/embed/')) {
+    } else if (url.includes('/embed/')) {
       id = url.split('/embed/')[1]?.split('?')[0];
     }
-
     return { type: 'youtube', id };
   }
 
-  // Detectar Spotify
   if (url.includes('spotify.com')) {
     let id = null;
-
-    // Formato spotify.com/track/ID
     if (url.includes('/track/')) {
       id = url.split('/track/')[1]?.split('?')[0];
     }
-
     return { type: 'spotify', id };
   }
 
-  // Outro tipo de link
   return { type: 'other', id: null };
 }
 
@@ -135,9 +216,9 @@ function imprimirLetra(musica: Musica) {
   }
 }
 
-// Função para imprimir a cifra da música
-function imprimirCifra(musica: Musica) {
-  if (!musica.chords) {
+// Função para imprimir a cifra da música (com transposição aplicada)
+function imprimirCifra(musica: Musica, cifraTransposta: string, tomTransposto: string) {
+  if (!cifraTransposta) {
     alert('Esta música não possui cifra cadastrada.');
     return;
   }
@@ -193,12 +274,12 @@ function imprimirCifra(musica: Musica) {
         <div class="titulo">${musica.title}</div>
         ${musica.artist ? `<div class="artista">Artista: ${musica.artist}</div>` : ''}
         <div class="informacoes">
-          Tom: ${musica.key}
+          Tom: ${tomTransposto}
           ${musica.bpm ? ` | BPM: ${musica.bpm}` : ''}
           ${musica.capo && musica.capo > 0 ? ` | Capo: ${musica.capo} casa` : ''}
         </div>
       </div>
-      <div class="cifra">${musica.chords}</div>
+      <div class="cifra">${cifraTransposta}</div>
     </body>
     </html>
   `;
@@ -220,6 +301,10 @@ export default function MusicaDetalhesPage() {
   const [musica, setMusica] = useState<Musica | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  
+  // Estados para transposição
+  const [transposicaoAtual, setTransposicaoAtual] = useState(0);
+  const [tomSelecionado, setTomSelecionado] = useState('');
 
   // Usando useCallback para evitar o aviso do ESLint
   const getMusica = useCallback(async () => {
@@ -229,7 +314,6 @@ export default function MusicaDetalhesPage() {
     setError(null);
 
     try {
-      // Buscar música diretamente pelo slug usando Query.equal
       const res = await databases.listDocuments(
         databaseId, 
         collectionId, 
@@ -237,7 +321,9 @@ export default function MusicaDetalhesPage() {
       );
 
       if (res.documents.length > 0) {
-        setMusica(res.documents[0] as unknown as Musica);
+        const musicaData = res.documents[0] as unknown as Musica;
+        setMusica(musicaData);
+        setTomSelecionado(musicaData.key); // Inicializa com o tom original
       } else {
         setError("Música não encontrada");
       }
@@ -247,11 +333,41 @@ export default function MusicaDetalhesPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [slug]); // Adicionando slug como dependência
+  }, [slug]);
 
   useEffect(() => {
     getMusica();
-  }, [getMusica]); // Agora getMusica é uma dependência
+  }, [getMusica]);
+
+  // Funções de transposição
+  const alterarTransposicao = (semitons: number) => {
+    const novaTransposicao = transposicaoAtual + semitons;
+    setTransposicaoAtual(novaTransposicao);
+    
+    if (musica) {
+      const novoTom = transporTom(musica.key, novaTransposicao);
+      setTomSelecionado(novoTom);
+    }
+  };
+
+  const selecionarTom = (novoTom: string) => {
+    if (musica) {
+      const diferenca = calcularDiferencaSemitons(musica.key, novoTom);
+      setTransposicaoAtual(diferenca);
+      setTomSelecionado(novoTom);
+    }
+  };
+
+  const resetarTransposicao = () => {
+    setTransposicaoAtual(0);
+    if (musica) {
+      setTomSelecionado(musica.key);
+    }
+  };
+
+  // Calcula dados transpostos
+  const tomTransposto = musica ? transporTom(musica.key, transposicaoAtual) : '';
+  const cifraTransposta = musica?.chords ? transporCifra(musica.chords, transposicaoAtual) : '';
 
   // Renderizar estado de carregamento
   if (isLoading) {
@@ -325,7 +441,12 @@ export default function MusicaDetalhesPage() {
           <div className="p-6">
             <div className="flex flex-wrap gap-4 mb-6">
               <div className="bg-blue-50 px-4 py-2 rounded-full text-blue-800 font-medium">
-                <span className="inline-block mr-1">🎵</span> Tom: {musica.key}
+                <span className="inline-block mr-1">🎵</span> Tom: {tomTransposto}
+                {transposicaoAtual !== 0 && (
+                  <span className="ml-2 text-xs bg-blue-200 px-2 py-1 rounded">
+                    {transposicaoAtual > 0 ? '+' : ''}{transposicaoAtual}
+                  </span>
+                )}
               </div>
 
               {musica.bpm !== undefined && (
@@ -381,6 +502,80 @@ export default function MusicaDetalhesPage() {
               )}
             </div>
 
+            {/* Controles de Transposição */}
+            <div className="mb-6 p-4 bg-gradient-to-r from-indigo-50 to-purple-50 rounded-lg border border-indigo-200">
+              <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                <span className="inline-block mr-2">🎼</span> Transposição de Tom
+              </h3>
+              
+              <div className="flex flex-wrap gap-4 items-center">
+                {/* Botões de ajuste rápido */}
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => alterarTransposicao(-1)}
+                    className="inline-flex items-center px-3 py-2 bg-red-500 hover:bg-red-600 text-white font-medium rounded-lg shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+                  >
+                    <svg className="h-4 w-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
+                    </svg>
+                    ½ tom
+                  </button>
+                  
+                  <button
+                    onClick={() => alterarTransposicao(1)}
+                    className="inline-flex items-center px-3 py-2 bg-green-500 hover:bg-green-600 text-white font-medium rounded-lg shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+                  >
+                    <svg className="h-4 w-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                    </svg>
+                    ½ tom
+                  </button>
+                </div>
+
+                {/* Seletor de tom */}
+                <div className="flex items-center gap-2">
+                  <label htmlFor="tom-select" className="text-sm font-medium text-gray-700">
+                    Tom:
+                  </label>
+                  <select
+                    id="tom-select"
+                    value={tomSelecionado}
+                    onChange={(e) => selecionarTom(e.target.value)}
+                    className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                  >
+                    {obterTodosOsTons().map((tom) => (
+                      <option key={tom} value={tom}>
+                        {tom}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Botão de reset */}
+                {transposicaoAtual !== 0 && (
+                  <button
+                    onClick={resetarTransposicao}
+                    className="inline-flex items-center px-3 py-2 bg-gray-500 hover:bg-gray-600 text-white font-medium rounded-lg shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500"
+                  >
+                    <svg className="h-4 w-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    Original
+                  </button>
+                )}
+              </div>
+
+              {/* Indicador de transposição */}
+              {transposicaoAtual !== 0 && (
+                <div className="mt-3 p-2 bg-blue-100 rounded-lg">
+                  <p className="text-sm text-blue-800">
+                    <span className="font-medium">Transposição aplicada:</span> {transposicaoAtual > 0 ? '+' : ''}{transposicaoAtual} semitons
+                    <span className="ml-2">({musica.key} → {tomTransposto})</span>
+                  </p>
+                </div>
+              )}
+            </div>
+
             {/* Botões de Impressão */}
             <div className="flex flex-wrap gap-4 mb-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
               <h3 className="w-full text-lg font-semibold text-gray-800 mb-2 flex items-center">
@@ -401,13 +596,13 @@ export default function MusicaDetalhesPage() {
 
               {musica.chords && (
                 <button
-                  onClick={() => imprimirCifra(musica)}
+                  onClick={() => imprimirCifra(musica, cifraTransposta, tomTransposto)}
                   className="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
                 >
                   <svg className="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                   </svg>
-                  Imprimir Cifra
+                  Imprimir Cifra {transposicaoAtual !== 0 && `(${tomTransposto})`}
                 </button>
               )}
 
@@ -450,9 +645,14 @@ export default function MusicaDetalhesPage() {
                 <div className="col-span-1">
                   <h2 className="text-xl font-semibold text-gray-800 mb-4 flex items-center">
                     <span className="inline-block mr-2">🎸</span> Cifras
+                    {transposicaoAtual !== 0 && (
+                      <span className="ml-2 text-sm bg-indigo-100 text-indigo-800 px-2 py-1 rounded">
+                        Transposta para {tomTransposto}
+                      </span>
+                    )}
                   </h2>
                   <div className="bg-gray-50 p-5 rounded-lg border border-gray-200 shadow-inner overflow-auto max-h-[600px] font-mono">
-                    <pre className="whitespace-pre-wrap text-gray-800 leading-relaxed">{musica.chords}</pre>
+                    <pre className="whitespace-pre-wrap text-gray-800 leading-relaxed">{cifraTransposta}</pre>
                   </div>
                 </div>
               )}
