@@ -350,6 +350,16 @@ export default function MusicaDetalhesPage() {
     }
   };
 
+  // Efeito para sincronizar o tom selecionado quando a transposição muda
+  useEffect(() => {
+    if (musica) {
+      const tomCalculado = transporTom(musica.key, transposicaoAtual);
+      if (tomCalculado !== tomSelecionado) {
+        setTomSelecionado(tomCalculado);
+      }
+    }
+  }, [transposicaoAtual, musica, tomSelecionado]);
+
   const selecionarTom = (novoTom: string) => {
     if (musica) {
       const diferenca = calcularDiferencaSemitons(musica.key, novoTom);
@@ -542,6 +552,7 @@ export default function MusicaDetalhesPage() {
                     value={tomSelecionado}
                     onChange={(e) => selecionarTom(e.target.value)}
                     className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                    key={tomSelecionado} // Adiciona uma key para forçar a re-renderização
                   >
                     {obterTodosOsTons().map((tom) => (
                       <option key={tom} value={tom}>
