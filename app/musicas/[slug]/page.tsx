@@ -63,6 +63,155 @@ function detectLinkType(url: string): { type: 'youtube' | 'spotify' | 'other', i
   return { type: 'other', id: null };
 }
 
+// Função para imprimir a letra da música
+function imprimirLetra(musica: Musica) {
+  if (!musica.lyrics) {
+    alert('Esta música não possui letra cadastrada.');
+    return;
+  }
+
+  const conteudoImpressao = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="UTF-8">
+      <title>Letra - ${musica.title}</title>
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          margin: 20px;
+          line-height: 1.6;
+        }
+        .cabecalho {
+          text-align: center;
+          margin-bottom: 30px;
+          border-bottom: 2px solid #333;
+          padding-bottom: 20px;
+        }
+        .titulo {
+          font-size: 24px;
+          font-weight: bold;
+          margin-bottom: 10px;
+        }
+        .artista {
+          font-size: 18px;
+          color: #666;
+          margin-bottom: 5px;
+        }
+        .tom {
+          font-size: 16px;
+          color: #333;
+          font-weight: bold;
+        }
+        .letra {
+          white-space: pre-wrap;
+          font-size: 14px;
+          line-height: 1.8;
+        }
+        @media print {
+          body { margin: 0; }
+          .cabecalho { page-break-after: avoid; }
+        }
+      </style>
+    </head>
+    <body>
+      <div class="cabecalho">
+        <div class="titulo">${musica.title}</div>
+        ${musica.artist ? `<div class="artista">Artista: ${musica.artist}</div>` : ''}
+        <div class="tom">Tom: ${musica.key}</div>
+        ${musica.capo && musica.capo > 0 ? `<div>Capo: ${musica.capo} casa</div>` : ''}
+      </div>
+      <div class="letra">${musica.lyrics}</div>
+    </body>
+    </html>
+  `;
+
+  const janelaImpressao = window.open('', '_blank');
+  if (janelaImpressao) {
+    janelaImpressao.document.write(conteudoImpressao);
+    janelaImpressao.document.close();
+    janelaImpressao.focus();
+    janelaImpressao.print();
+  }
+}
+
+// Função para imprimir a cifra da música
+function imprimirCifra(musica: Musica) {
+  if (!musica.chords) {
+    alert('Esta música não possui cifra cadastrada.');
+    return;
+  }
+
+  const conteudoImpressao = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="UTF-8">
+      <title>Cifra - ${musica.title}</title>
+      <style>
+        body {
+          font-family: 'Courier New', monospace;
+          margin: 20px;
+          line-height: 1.4;
+        }
+        .cabecalho {
+          text-align: center;
+          margin-bottom: 30px;
+          border-bottom: 2px solid #333;
+          padding-bottom: 20px;
+          font-family: Arial, sans-serif;
+        }
+        .titulo {
+          font-size: 24px;
+          font-weight: bold;
+          margin-bottom: 10px;
+        }
+        .artista {
+          font-size: 18px;
+          color: #666;
+          margin-bottom: 5px;
+        }
+        .informacoes {
+          font-size: 16px;
+          color: #333;
+          font-weight: bold;
+        }
+        .cifra {
+          white-space: pre-wrap;
+          font-size: 12px;
+          line-height: 1.6;
+          font-family: 'Courier New', monospace;
+        }
+        @media print {
+          body { margin: 0; }
+          .cabecalho { page-break-after: avoid; }
+        }
+      </style>
+    </head>
+    <body>
+      <div class="cabecalho">
+        <div class="titulo">${musica.title}</div>
+        ${musica.artist ? `<div class="artista">Artista: ${musica.artist}</div>` : ''}
+        <div class="informacoes">
+          Tom: ${musica.key}
+          ${musica.bpm ? ` | BPM: ${musica.bpm}` : ''}
+          ${musica.capo && musica.capo > 0 ? ` | Capo: ${musica.capo} casa` : ''}
+        </div>
+      </div>
+      <div class="cifra">${musica.chords}</div>
+    </body>
+    </html>
+  `;
+
+  const janelaImpressao = window.open('', '_blank');
+  if (janelaImpressao) {
+    janelaImpressao.document.write(conteudoImpressao);
+    janelaImpressao.document.close();
+    janelaImpressao.focus();
+    janelaImpressao.print();
+  }
+}
+
 export default function MusicaDetalhesPage() {
   const params = useParams();
   const router = useRouter();
@@ -229,6 +378,41 @@ export default function MusicaDetalhesPage() {
                     </>
                   )}
                 </a>
+              )}
+            </div>
+
+            {/* Botões de Impressão */}
+            <div className="flex flex-wrap gap-4 mb-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
+              <h3 className="w-full text-lg font-semibold text-gray-800 mb-2 flex items-center">
+                <span className="inline-block mr-2">🖨️</span> Opções de Impressão
+              </h3>
+              
+              {musica.lyrics && (
+                <button
+                  onClick={() => imprimirLetra(musica)}
+                  className="inline-flex items-center px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+                >
+                  <svg className="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                  </svg>
+                  Imprimir Letra
+                </button>
+              )}
+
+              {musica.chords && (
+                <button
+                  onClick={() => imprimirCifra(musica)}
+                  className="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                >
+                  <svg className="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                  </svg>
+                  Imprimir Cifra
+                </button>
+              )}
+
+              {!musica.lyrics && !musica.chords && (
+                <p className="text-gray-600 italic">Nenhum conteúdo disponível para impressão.</p>
               )}
             </div>
 
