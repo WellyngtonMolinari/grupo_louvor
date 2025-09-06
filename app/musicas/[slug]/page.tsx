@@ -513,116 +513,6 @@ export default function MusicaDetalhesPage() {
               )}
             </div>
 
-            {/* Controles de Transposição */}
-            <div className="mb-6 p-4 bg-gradient-to-r from-indigo-50 to-purple-50 rounded-lg border border-indigo-200">
-              <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
-                <span className="inline-block mr-2">🎼</span> Transposição de Tom
-              </h3>
-              
-              <div className="flex flex-wrap gap-4 items-center">
-                {/* Botões de ajuste rápido */}
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => alterarTransposicao(-1)}
-                    className="inline-flex items-center px-3 py-2 bg-red-500 hover:bg-red-600 text-white font-medium rounded-lg shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
-                  >
-                    <svg className="h-4 w-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
-                    </svg>
-                    ½ tom
-                  </button>
-                  
-                  <button
-                    onClick={() => alterarTransposicao(1)}
-                    className="inline-flex items-center px-3 py-2 bg-green-500 hover:bg-green-600 text-white font-medium rounded-lg shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
-                  >
-                    <svg className="h-4 w-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                    </svg>
-                    ½ tom
-                  </button>
-                </div>
-
-                {/* Seletor de tom */}
-                <div className="flex items-center gap-2">
-                  <label htmlFor="tom-select" className="text-sm font-medium text-gray-700">
-                    Tom:
-                  </label>
-                  <select
-                    id="tom-select"
-                    value={tomSelecionado}
-                    onChange={(e) => selecionarTom(e.target.value)}
-                    className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                    key={tomSelecionado} // Adiciona uma key para forçar a re-renderização
-                  >
-                    {obterTodosOsTons().map((tom) => (
-                      <option key={tom} value={tom}>
-                        {tom}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Botão de reset */}
-                {transposicaoAtual !== 0 && (
-                  <button
-                    onClick={resetarTransposicao}
-                    className="inline-flex items-center px-3 py-2 bg-gray-500 hover:bg-gray-600 text-white font-medium rounded-lg shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500"
-                  >
-                    <svg className="h-4 w-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                    </svg>
-                    Original
-                  </button>
-                )}
-              </div>
-
-              {/* Indicador de transposição */}
-              {transposicaoAtual !== 0 && (
-                <div className="mt-3 p-2 bg-blue-100 rounded-lg">
-                  <p className="text-sm text-blue-800">
-                    <span className="font-medium">Transposição aplicada:</span> {transposicaoAtual > 0 ? '+' : ''}{transposicaoAtual} semitons
-                    <span className="ml-2">({musica.key} → {tomTransposto})</span>
-                  </p>
-                </div>
-              )}
-            </div>
-
-            {/* Botões de Impressão */}
-            <div className="flex flex-wrap gap-4 mb-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
-              <h3 className="w-full text-lg font-semibold text-gray-800 mb-2 flex items-center">
-                <span className="inline-block mr-2">🖨️</span> Opções de Impressão
-              </h3>
-              
-              {musica.lyrics && (
-                <button
-                  onClick={() => imprimirLetra(musica)}
-                  className="inline-flex items-center px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
-                >
-                  <svg className="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                  </svg>
-                  Imprimir Letra
-                </button>
-              )}
-
-              {musica.chords && (
-                <button
-                  onClick={() => imprimirCifra(musica, cifraTransposta, tomTransposto)}
-                  className="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-                >
-                  <svg className="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                  </svg>
-                  Imprimir Cifra {transposicaoAtual !== 0 && `(${tomTransposto})`}
-                </button>
-              )}
-
-              {!musica.lyrics && !musica.chords && (
-                <p className="text-gray-600 italic">Nenhum conteúdo disponível para impressão.</p>
-              )}
-            </div>
-
             {/* Incorporar vídeo do YouTube se disponível */}
             {linkInfo.type === 'youtube' && linkInfo.id && (
               <div className="mb-8">
@@ -649,22 +539,126 @@ export default function MusicaDetalhesPage() {
                   <div className="bg-gray-50 p-5 rounded-lg border border-gray-200 shadow-inner overflow-auto max-h-[600px]">
                     <pre className="whitespace-pre-wrap font-sans text-gray-800 leading-relaxed">{musica.lyrics}</pre>
                   </div>
+                  
+                  {/* Botão de impressão da letra */}
+                  <div className="mt-4">
+                    <button
+                      onClick={() => imprimirLetra(musica)}
+                      className="inline-flex items-center px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+                    >
+                      <svg className="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                      </svg>
+                      Imprimir Letra
+                    </button>
+                  </div>
                 </div>
               )}
 
               {/* Cifras */}
               {musica.chords && (
                 <div className="col-span-1">
-                  <h2 className="text-xl font-semibold text-gray-800 mb-4 flex items-center">
-                    <span className="inline-block mr-2">🎸</span> Cifras
+                  <div className="flex items-center justify-between mb-4">
+                    <h2 className="text-xl font-semibold text-gray-800 flex items-center">
+                      <span className="inline-block mr-2">🎸</span> Cifras
+                      {transposicaoAtual !== 0 && (
+                        <span className="ml-2 text-sm bg-indigo-100 text-indigo-800 px-2 py-1 rounded">
+                          Transposta para {tomTransposto}
+                        </span>
+                      )}
+                    </h2>
+                  </div>
+
+                  {/* Controles de Transposição movidos para o header de Cifras */}
+                  <div className="mb-4 p-4 bg-gradient-to-r from-indigo-50 to-purple-50 rounded-lg border border-indigo-200">
+                    <h3 className="text-sm font-semibold text-gray-800 mb-3 flex items-center">
+                      <span className="inline-block mr-2">🎼</span> Transposição de Tom
+                    </h3>
+                    
+                    <div className="flex flex-wrap gap-2 items-center">
+                      {/* Botões de ajuste rápido */}
+                      <div className="flex items-center gap-1">
+                        <button
+                          onClick={() => alterarTransposicao(-1)}
+                          className="inline-flex items-center px-2 py-1 bg-red-500 hover:bg-red-600 text-white text-sm font-medium rounded shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+                        >
+                          <svg className="h-3 w-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
+                          </svg>
+                          ½
+                        </button>
+                        
+                        <button
+                          onClick={() => alterarTransposicao(1)}
+                          className="inline-flex items-center px-2 py-1 bg-green-500 hover:bg-green-600 text-white text-sm font-medium rounded shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+                        >
+                          <svg className="h-3 w-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                          </svg>
+                          ½
+                        </button>
+                      </div>
+
+                      {/* Seletor de tom */}
+                      <div className="flex items-center gap-1">
+                        <label htmlFor="tom-select" className="text-xs font-medium text-gray-700">
+                          Tom:
+                        </label>
+                        <select
+                          id="tom-select"
+                          value={tomSelecionado}
+                          onChange={(e) => selecionarTom(e.target.value)}
+                          className="px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                          key={tomSelecionado}
+                        >
+                          {obterTodosOsTons().map((tom) => (
+                            <option key={tom} value={tom}>
+                              {tom}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      {/* Botão de reset */}
+                      {transposicaoAtual !== 0 && (
+                        <button
+                          onClick={resetarTransposicao}
+                          className="inline-flex items-center px-2 py-1 bg-gray-500 hover:bg-gray-600 text-white text-sm font-medium rounded shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500"
+                        >
+                          <svg className="h-3 w-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                          </svg>
+                          Original
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Indicador de transposição */}
                     {transposicaoAtual !== 0 && (
-                      <span className="ml-2 text-sm bg-indigo-100 text-indigo-800 px-2 py-1 rounded">
-                        Transposta para {tomTransposto}
-                      </span>
+                      <div className="mt-2 p-2 bg-blue-100 rounded">
+                        <p className="text-xs text-blue-800">
+                          <span className="font-medium">Transposição:</span> {transposicaoAtual > 0 ? '+' : ''}{transposicaoAtual} semitons
+                          <span className="ml-2">({musica.key} → {tomTransposto})</span>
+                        </p>
+                      </div>
                     )}
-                  </h2>
+                  </div>
+
                   <div className="bg-gray-50 p-5 rounded-lg border border-gray-200 shadow-inner overflow-auto max-h-[600px] font-mono">
                     <pre className="whitespace-pre-wrap text-gray-800 leading-relaxed">{cifraTransposta}</pre>
+                  </div>
+                  
+                  {/* Botão de impressão da cifra */}
+                  <div className="mt-4">
+                    <button
+                      onClick={() => imprimirCifra(musica, cifraTransposta, tomTransposto)}
+                      className="inline-flex items-center px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+                    >
+                      <svg className="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                      </svg>
+                      Imprimir Cifra {transposicaoAtual !== 0 && `(${tomTransposto})`}
+                    </button>
                   </div>
                 </div>
               )}
@@ -700,3 +694,4 @@ export default function MusicaDetalhesPage() {
     </div>
   );
 }
+
