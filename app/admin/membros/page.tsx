@@ -459,7 +459,7 @@ export default function MembrosAdminPage() {
                               <span className="text-xs font-medium text-gray-600 bg-gray-100 px-2 py-1 rounded">
                                 {categoryLabels[category as keyof typeof categoryLabels]}:
                               </span>
-                              {memberRolesInCategory.map((role, index) => {
+                              {memberRolesInCategory.map((role) => {
                                 const roleOption = roleOptions.find(opt => opt.value === role)
                                 return (
                                   <span
