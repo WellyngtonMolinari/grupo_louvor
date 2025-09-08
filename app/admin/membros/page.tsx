@@ -27,8 +27,8 @@ const roleOptions = [
 
 const categoryLabels = {
   musical: 'Instrumentos',
-  ministerial: 'Ministério',
-  tecnico: 'Técnico'
+  ministerial: 'Ministérios',
+  tecnico: 'Técnicos'
 }
 
 export default function MembrosAdminPage() {
