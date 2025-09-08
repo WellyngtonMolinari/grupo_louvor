@@ -26,7 +26,7 @@ const roleOptions = [
 ]
 
 const categoryLabels = {
-  musical: 'Instrumentos e Vocal',
+  musical: 'Instrumentos',
   ministerial: 'Ministério',
   tecnico: 'Técnico'
 }
@@ -363,7 +363,7 @@ export default function MembrosAdminPage() {
                 className="border border-gray-300 px-3 py-2 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white text-sm"
               >
                 <option value="all">Todas as funções</option>
-                <option value="musical">🎵 Instrumentos e Vocal</option>
+                <option value="musical">🎵 Instrumentos</option>
                 <option value="ministerial">🙌 Ministério</option>
                 <option value="tecnico">🔊 Técnico</option>
               </select>
