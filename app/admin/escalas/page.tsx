@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { Card, CardContent } from '@/components/ui/card'
 import { motion } from 'framer-motion'
-import { Users, Music, Calendar, LayoutDashboard, BarChart3, Settings, Bell, FileText } from 'lucide-react'
+import { Users, Music, Calendar, BarChart3, Settings, Bell, FileText } from 'lucide-react'
 
 // Define the structure for dashboard items, including icons
 const adminItems = [
@@ -83,22 +83,21 @@ const itemVariants = {
   show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 100 } },
 }
 
-const headerVariants = {
-  hidden: { opacity: 0, y: -30 },
-  show: { 
-    opacity: 1, 
-    y: 0, 
-    transition: { 
-      type: 'spring', 
-      stiffness: 100, 
-      damping: 15,
-      delay: 0.1 
-    } 
-  },
-}
+// const headerVariants = {
+//   hidden: { opacity: 0, y: -30 },
+//   show: { 
+//     opacity: 1, 
+//     y: 0, 
+//     transition: { 
+//       type: 'spring', 
+//       stiffness: 100, 
+//       damping: 15,
+//       delay: 0.1 
+//     } 
+//   },
+// }
 
 export default function AdminDashboardOptimized() {
-  const adminName = "Administrador"
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50">
@@ -109,11 +108,11 @@ export default function AdminDashboardOptimized() {
         animate="show"
       >
         {/* Header de boas-vindas */}
-        <motion.div 
+        {/* <motion.div 
           className="relative overflow-hidden bg-gradient-to-r from-blue-700 via-blue-800 to-indigo-900 text-white rounded-2xl shadow-xl"
           variants={headerVariants}
         >
-          {/* Padrão decorativo de fundo */}
+          {/* Padrão decorativo de fundo 
           <div className="absolute inset-0 bg-black bg-opacity-10">
             <div className="absolute inset-0" style={{
               backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
@@ -134,7 +133,7 @@ export default function AdminDashboardOptimized() {
               </div>
               </div>
               
-              {/* Data e hora atual */}
+              {/* Data e hora atual 
               <div className="bg-white bg-opacity-80 backdrop-blur-sm rounded-lg p-3 text-right">
               <p className="text-xs text-blue-700 uppercase tracking-wider font-medium">Hoje</p>
               <p className="text-lg font-semibold text-blue-900">
@@ -147,10 +146,10 @@ export default function AdminDashboardOptimized() {
               </div>
             </div>
             </div>
-        </motion.div>
+        </motion.div> */}
 
         {/* Seção de estatísticas rápidas */}
-        <motion.div 
+        {/* <motion.div 
           className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6"
           variants={itemVariants}
         >
@@ -189,7 +188,7 @@ export default function AdminDashboardOptimized() {
               </div>
             </div>
           </div>
-        </motion.div>
+        </motion.div> */}
 
         {/* Funcionalidades principais */}
         <motion.div variants={itemVariants}>
