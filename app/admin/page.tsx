@@ -333,7 +333,7 @@ export default function AdminDashboardOptimized() {
             Sistema de Gerenciamento • IPI Jac Louvor • Versão 1.0
           </p>
           <p className="text-xs text-gray-400 mt-2">
-            "Louvai ao Senhor, porque ele é bom, porque a sua misericórdia dura para sempre." - Salmos 136:1
+            &quot;Louvai ao Senhor, porque ele é bom, porque a sua misericórdia dura para sempre.&quot; - Salmos 136:1
           </p>
         </motion.div>
       </motion.main>
