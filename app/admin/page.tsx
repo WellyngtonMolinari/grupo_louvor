@@ -30,7 +30,7 @@ const adminItems = [
     description: 'Crie e organize as escalas de culto e eventos.',
     href: '/admin/escalas',
     icon: Calendar,
-    color: 'from-green-50 to-green-100 hover:from-green-100 hover:to-green-200',
+    color: 'from-emerald-50 to-emerald-100 hover:from-emerald-100 hover:to-emerald-200',
     category: 'primary',
     stats: { count: 0, label: 'escalas' }
   },
@@ -43,7 +43,7 @@ const futureItems = [
     description: 'Visualize estatísticas e relatórios de participação.',
     href: '/admin/relatorios',
     icon: BarChart3,
-    color: 'from-purple-50 to-purple-100 hover:from-purple-100 hover:to-purple-200',
+    color: 'from-violet-50 to-violet-100 hover:from-violet-100 hover:to-violet-200',
     category: 'future',
     comingSoon: true
   },
@@ -52,7 +52,7 @@ const futureItems = [
     description: 'Ajuste configurações do sistema e preferências.',
     href: '/admin/configuracoes',
     icon: Settings,
-    color: 'from-gray-50 to-gray-100 hover:from-gray-100 hover:to-gray-200',
+    color: 'from-slate-50 to-slate-100 hover:from-slate-100 hover:to-slate-200',
     category: 'future',
     comingSoon: true
   },
@@ -61,7 +61,7 @@ const futureItems = [
     description: 'Gerencie lembretes e comunicações da equipe.',
     href: '/admin/notificacoes',
     icon: Bell,
-    color: 'from-orange-50 to-orange-100 hover:from-orange-100 hover:to-orange-200',
+    color: 'from-amber-50 to-amber-100 hover:from-amber-100 hover:to-amber-200',
     category: 'future',
     comingSoon: true
   },
@@ -108,15 +108,15 @@ export default function AdminDashboardOptimized() {
         initial="hidden"
         animate="show"
       >
-        {/* Header de boas-vindas */}
+        {/* Header de boas-vindas - CORES CORRIGIDAS */}
         <motion.div 
-          className="relative overflow-hidden bg-gradient-to-r from-blue-700 via-blue-800 to-indigo-900 text-white rounded-2xl shadow-xl"
+          className="relative overflow-hidden bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-2xl shadow-lg"
           variants={headerVariants}
         >
-          {/* Padrão decorativo de fundo */}
-          <div className="absolute inset-0 bg-black bg-opacity-10">
+          {/* Padrão decorativo de fundo - OPACIDADE AUMENTADA */}
+          <div className="absolute inset-0 bg-white bg-opacity-5">
             <div className="absolute inset-0" style={{
-              backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
+              backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.15'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
             }} />
           </div>
           
@@ -135,8 +135,8 @@ export default function AdminDashboardOptimized() {
               </div>
               
               {/* Data e hora atual */}
-              <div className="bg-white bg-opacity-10 backdrop-blur-sm rounded-lg p-3 text-right">
-                <p className="text-xs text-blue-200 uppercase tracking-wider font-medium">Hoje</p>
+              <div className="bg-white bg-opacity-15 backdrop-blur-sm rounded-lg p-3 text-right">
+                <p className="text-xs text-blue-100 uppercase tracking-wider font-medium">Hoje</p>
                 <p className="text-lg font-semibold">
                   {new Date().toLocaleDateString('pt-BR', { 
                     weekday: 'long', 
@@ -149,16 +149,16 @@ export default function AdminDashboardOptimized() {
           </div>
         </motion.div>
 
-        {/* Seção de estatísticas rápidas */}
+        {/* Seção de estatísticas rápidas - CORES MELHORADAS */}
         <motion.div 
           className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6"
           variants={itemVariants}
         >
-          <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+          <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">Total de Membros</p>
-                <p className="text-3xl font-bold text-gray-900 mt-1">--</p>
+                <p className="text-3xl font-bold text-gray-800 mt-1">--</p>
               </div>
               <div className="bg-blue-50 p-3 rounded-lg">
                 <Users className="h-6 w-6 text-blue-600" />
@@ -166,11 +166,11 @@ export default function AdminDashboardOptimized() {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+          <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">Músicas Cadastradas</p>
-                <p className="text-3xl font-bold text-gray-900 mt-1">--</p>
+                <p className="text-3xl font-bold text-gray-800 mt-1">--</p>
               </div>
               <div className="bg-indigo-50 p-3 rounded-lg">
                 <Music className="h-6 w-6 text-indigo-600" />
@@ -178,24 +178,24 @@ export default function AdminDashboardOptimized() {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+          <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">Escalas Ativas</p>
-                <p className="text-3xl font-bold text-gray-900 mt-1">--</p>
+                <p className="text-3xl font-bold text-gray-800 mt-1">--</p>
               </div>
-              <div className="bg-green-50 p-3 rounded-lg">
-                <Calendar className="h-6 w-6 text-green-600" />
+              <div className="bg-emerald-50 p-3 rounded-lg">
+                <Calendar className="h-6 w-6 text-emerald-600" />
               </div>
             </div>
           </div>
         </motion.div>
 
-        {/* Funcionalidades principais */}
+        {/* Funcionalidades principais - CORES SUAVIZADAS */}
         <motion.div variants={itemVariants}>
           <div className="flex items-center gap-3 mb-6">
-            <div className="bg-blue-600 w-1 h-6 rounded-full"></div>
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-900">Gerenciamento Principal</h2>
+            <div className="bg-blue-500 w-1 h-6 rounded-full"></div>
+            <h2 className="text-xl sm:text-2xl font-bold text-gray-800">Gerenciamento Principal</h2>
           </div>
           
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
@@ -213,26 +213,26 @@ export default function AdminDashboardOptimized() {
                   whileTap={{ scale: 0.98 }}
                 >
                   <Link href={item.href}>
-                    <Card className={`cursor-pointer h-full overflow-hidden transition-all duration-300 ease-in-out shadow-md hover:shadow-xl bg-gradient-to-br ${item.color} border-0`}>
+                    <Card className={`cursor-pointer h-full overflow-hidden transition-all duration-300 ease-in-out shadow-sm hover:shadow-md bg-gradient-to-br ${item.color} border border-gray-100`}>
                       <CardContent className="p-6">
                         <div className="flex items-start justify-between mb-4">
-                          <div className="bg-white bg-opacity-60 backdrop-blur-sm p-3 rounded-xl">
+                          <div className="bg-white bg-opacity-80 backdrop-blur-sm p-3 rounded-xl shadow-sm">
                             <Icon className="h-6 w-6 text-gray-700" />
                           </div>
                           <div className="text-right">
-                            <div className="text-2xl font-bold text-gray-800">{item.stats?.count || '--'}</div>
-                            <div className="text-xs text-gray-600 uppercase tracking-wider">{item.stats?.label}</div>
+                            <div className="text-2xl font-bold text-gray-700">{item.stats?.count || '--'}</div>
+                            <div className="text-xs text-gray-500 uppercase tracking-wider">{item.stats?.label}</div>
                           </div>
                         </div>
                         
                         <div>
-                          <h3 className="text-lg font-semibold text-gray-900 mb-2">{item.title}</h3>
-                          <p className="text-sm text-gray-700 leading-relaxed">{item.description}</p>
+                          <h3 className="text-lg font-semibold text-gray-800 mb-2">{item.title}</h3>
+                          <p className="text-sm text-gray-600 leading-relaxed">{item.description}</p>
                         </div>
 
-                        <div className="flex items-center justify-between mt-4 pt-4 border-t border-white border-opacity-40">
-                          <span className="text-xs font-medium text-gray-600">Clique para acessar</span>
-                          <svg className="h-4 w-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div className="flex items-center justify-between mt-4 pt-4 border-t border-gray-200">
+                          <span className="text-xs font-medium text-gray-500">Clique para acessar</span>
+                          <svg className="h-4 w-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                           </svg>
                         </div>
@@ -245,12 +245,12 @@ export default function AdminDashboardOptimized() {
           </div>
         </motion.div>
 
-        {/* Funcionalidades futuras */}
+        {/* Funcionalidades futuras - CORES HARMONIZADAS */}
         <motion.div variants={itemVariants}>
           <div className="flex items-center gap-3 mb-6">
-            <div className="bg-purple-600 w-1 h-6 rounded-full"></div>
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-900">Próximas Funcionalidades</h2>
-            <span className="bg-purple-100 text-purple-800 text-xs font-medium px-2 py-1 rounded-full">
+            <div className="bg-violet-500 w-1 h-6 rounded-full"></div>
+            <h2 className="text-xl sm:text-2xl font-bold text-gray-800">Próximas Funcionalidades</h2>
+            <span className="bg-violet-100 text-violet-700 text-xs font-medium px-2 py-1 rounded-full">
               Em breve
             </span>
           </div>
@@ -267,25 +267,25 @@ export default function AdminDashboardOptimized() {
                     transition: { type: 'spring', stiffness: 300, damping: 20 } 
                   }}
                 >
-                  <Card className={`h-full overflow-hidden transition-all duration-300 ease-in-out shadow-md bg-gradient-to-br ${item.color} border-0 opacity-70`}>
+                  <Card className={`h-full overflow-hidden transition-all duration-300 ease-in-out shadow-sm bg-gradient-to-br ${item.color} border border-gray-100 opacity-80`}>
                     <CardContent className="p-6 relative">
                       <div className="flex items-start justify-between mb-4">
-                        <div className="bg-white bg-opacity-40 backdrop-blur-sm p-3 rounded-xl">
+                        <div className="bg-white bg-opacity-70 backdrop-blur-sm p-3 rounded-xl">
                           <Icon className="h-6 w-6 text-gray-600" />
                         </div>
                         {item.comingSoon && (
-                          <span className="bg-gradient-to-r from-purple-600 to-pink-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+                          <span className="bg-gradient-to-r from-violet-500 to-violet-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm">
                             EM BREVE
                           </span>
                         )}
                       </div>
                       
                       <div>
-                        <h3 className="text-lg font-semibold text-gray-800 mb-2">{item.title}</h3>
+                        <h3 className="text-lg font-semibold text-gray-700 mb-2">{item.title}</h3>
                         <p className="text-sm text-gray-600 leading-relaxed">{item.description}</p>
                       </div>
 
-                      <div className="flex items-center justify-between mt-4 pt-4 border-t border-white border-opacity-30">
+                      <div className="flex items-center justify-between mt-4 pt-4 border-t border-gray-200">
                         <span className="text-xs font-medium text-gray-500">Funcionalidade planejada</span>
                         <svg className="h-4 w-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -299,35 +299,35 @@ export default function AdminDashboardOptimized() {
           </div>
         </motion.div>
 
-        {/* Seção de ajuda e suporte */}
+        {/* Seção de ajuda e suporte - CORES NEUTRAS */}
         <motion.div 
           variants={itemVariants}
-          className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-200"
+          className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-100"
         >
           <div className="text-center">
             <div className="bg-blue-50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
               <FileText className="h-8 w-8 text-blue-600" />
             </div>
-            <h3 className="text-xl font-semibold text-gray-900 mb-2">Precisa de Ajuda?</h3>
+            <h3 className="text-xl font-semibold text-gray-800 mb-2">Precisa de Ajuda?</h3>
             <p className="text-gray-600 mb-6 max-w-2xl mx-auto">
               Este sistema foi desenvolvido para facilitar o gerenciamento do Grupo de Louvor. 
               Use os menus acima para navegar entre as diferentes funcionalidades.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition-colors">
+              <button className="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-medium transition-colors">
                 Guia de Uso
               </button>
-              <button className="border border-gray-300 hover:bg-gray-50 text-gray-700 px-6 py-3 rounded-lg font-medium transition-colors">
+              <button className="border border-gray-200 hover:bg-gray-50 text-gray-700 px-6 py-3 rounded-lg font-medium transition-colors">
                 Suporte Técnico
               </button>
             </div>
           </div>
         </motion.div>
 
-        {/* Footer */}
+        {/* Footer - CORES SUAVIZADAS */}
         <motion.div 
           variants={itemVariants}
-          className="text-center py-8 border-t border-gray-200"
+          className="text-center py-8 border-t border-gray-100"
         >
           <p className="text-sm text-gray-500">
             Sistema de Gerenciamento • IPI Jac Louvor • Versão 1.0
@@ -339,4 +339,5 @@ export default function AdminDashboardOptimized() {
       </motion.main>
     </div>
   )
-                  }
+}
+
