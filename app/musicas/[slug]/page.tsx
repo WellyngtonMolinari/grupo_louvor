@@ -1,3 +1,4 @@
+
 'use client'
 
 import { useEffect, useState, useCallback } from 'react'
@@ -36,6 +37,7 @@ const EQUIVALENCIAS_ENARMONICAS = {
   'A#': 'Bb', 'Bb': 'A#'
 };
 
+// MODIFICAÇÃO: Tons agora em ordem cromática sequencial ao invés de ciclos de quintas
 const TONS_MAIORES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const TONS_MENORES = ['Cm', 'C#m', 'Dm', 'D#m', 'Em', 'Fm', 'F#m', 'Gm', 'G#m', 'Am', 'A#m', 'Bm'];
 
@@ -117,6 +119,7 @@ function calcularDiferencaSemitons(tomOriginal: string, tomDestino: string): num
   return diferenca;
 }
 
+// Função para detectar o tipo de link
 function detectLinkType(url: string): { type: 'youtube' | 'spotify' | 'other', id: string | null } {
   if (!url) return { type: 'other', id: null };
 
@@ -143,21 +146,96 @@ function detectLinkType(url: string): { type: 'youtube' | 'spotify' | 'other', i
   return { type: 'other', id: null };
 }
 
-function imprimirConteudo(musica: Musica, conteudo: string, tipo: 'letra' | 'cifra', tomTransposto?: string) {
-  const titulo = tipo === 'letra' ? 'Letra' : 'Cifra';
-  const fontFamily = tipo === 'letra' ? 'Arial, sans-serif' : "'Courier New', monospace";
-  
+// Função para imprimir a letra da música
+function imprimirLetra(musica: Musica) {
+  if (!musica.lyrics) {
+    alert('Esta música não possui letra cadastrada.');
+    return;
+  }
+
   const conteudoImpressao = `
     <!DOCTYPE html>
     <html>
     <head>
       <meta charset="UTF-8">
-      <title>${titulo} - ${musica.title}</title>
+      <title>Letra - ${musica.title}</title>
       <style>
         body {
-          font-family: ${fontFamily};
+          font-family: Arial, sans-serif;
           margin: 20px;
-          line-height: ${tipo === 'letra' ? '1.6' : '1.4'};
+          line-height: 1.6;
+        }
+        .cabecalho {
+          text-align: center;
+          margin-bottom: 30px;
+          border-bottom: 2px solid #333;
+          padding-bottom: 20px;
+        }
+        .titulo {
+          font-size: 24px;
+          font-weight: bold;
+          margin-bottom: 10px;
+        }
+        .artista {
+          font-size: 18px;
+          color: #666;
+          margin-bottom: 5px;
+        }
+        .tom {
+          font-size: 16px;
+          color: #333;
+          font-weight: bold;
+        }
+        .letra {
+          white-space: pre-wrap;
+          font-size: 14px;
+          line-height: 1.8;
+        }
+        @media print {
+          body { margin: 0; }
+          .cabecalho { page-break-after: avoid; }
+        }
+      </style>
+    </head>
+    <body>
+      <div class="cabecalho">
+        <div class="titulo">${musica.title}</div>
+        ${musica.artist ? `<div class="artista">Artista: ${musica.artist}</div>` : ''}
+        <div class="tom">Tom: ${musica.key}</div>
+        ${musica.capo && musica.capo > 0 ? `<div>Capo: ${musica.capo} casa</div>` : ''}
+      </div>
+      <div class="letra">${musica.lyrics}</div>
+    </body>
+    </html>
+  `;
+
+  const janelaImpressao = window.open('', '_blank');
+  if (janelaImpressao) {
+    janelaImpressao.document.write(conteudoImpressao);
+    janelaImpressao.document.close();
+    janelaImpressao.focus();
+    janelaImpressao.print();
+  }
+}
+
+// Função para imprimir a cifra da música (com transposição aplicada)
+function imprimirCifra(musica: Musica, cifraTransposta: string, tomTransposto: string) {
+  if (!cifraTransposta) {
+    alert('Esta música não possui cifra cadastrada.');
+    return;
+  }
+
+  const conteudoImpressao = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="UTF-8">
+      <title>Cifra - ${musica.title}</title>
+      <style>
+        body {
+          font-family: 'Courier New', monospace;
+          margin: 20px;
+          line-height: 1.4;
         }
         .cabecalho {
           text-align: center;
@@ -181,11 +259,11 @@ function imprimirConteudo(musica: Musica, conteudo: string, tipo: 'letra' | 'cif
           color: #333;
           font-weight: bold;
         }
-        .conteudo {
+        .cifra {
           white-space: pre-wrap;
-          font-size: ${tipo === 'letra' ? '14px' : '12px'};
-          line-height: ${tipo === 'letra' ? '1.8' : '1.6'};
-          font-family: ${fontFamily};
+          font-size: 12px;
+          line-height: 1.6;
+          font-family: 'Courier New', monospace;
         }
         @media print {
           body { margin: 0; }
@@ -198,12 +276,12 @@ function imprimirConteudo(musica: Musica, conteudo: string, tipo: 'letra' | 'cif
         <div class="titulo">${musica.title}</div>
         ${musica.artist ? `<div class="artista">Artista: ${musica.artist}</div>` : ''}
         <div class="informacoes">
-          Tom: ${tomTransposto || musica.key}
+          Tom: ${tomTransposto}
           ${musica.bpm ? ` | BPM: ${musica.bpm}` : ''}
           ${musica.capo && musica.capo > 0 ? ` | Capo: ${musica.capo} casa` : ''}
         </div>
       </div>
-      <div class="conteudo">${conteudo}</div>
+      <div class="cifra">${cifraTransposta}</div>
     </body>
     </html>
   `;
@@ -225,26 +303,13 @@ export default function MusicaDetalhesPage() {
   const [musica, setMusica] = useState<Musica | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'lyrics' | 'chords' | 'info'>('lyrics');
-  const [isLyricsExpanded, setIsLyricsExpanded] = useState(false);
-  const [isChordsExpanded, setIsChordsExpanded] = useState(false);
   
   // Estados para transposição
   const [transposicaoAtual, setTransposicaoAtual] = useState(0);
   const [tomSelecionado, setTomSelecionado] = useState('');
 
-  // Definir aba inicial baseada no conteúdo disponível
-  useEffect(() => {
-    if (musica) {
-      if (musica.lyrics) {
-        setActiveTab('lyrics');
-      } else if (musica.chords) {
-        setActiveTab('chords');
-      } else {
-        setActiveTab('info');
-      }
-    }
-  }, [musica]);
+  // Usando useCallback para evitar o aviso do ESLint
+  const getMusica = useCallback(async () => {
     if (!slug) return;
 
     setIsLoading(true);
@@ -260,7 +325,7 @@ export default function MusicaDetalhesPage() {
       if (res.documents.length > 0) {
         const musicaData = res.documents[0] as unknown as Musica;
         setMusica(musicaData);
-        setTomSelecionado(musicaData.key);
+        setTomSelecionado(musicaData.key); // Inicializa com o tom original
       } else {
         setError("Música não encontrada");
       }
@@ -270,25 +335,13 @@ export default function MusicaDetalhesPage() {
     } finally {
       setIsLoading(false);
     }
-      }, [slug]);
-
-  // Definir aba inicial baseada no conteúdo disponível
-  useEffect(() => {
-    if (musica) {
-      if (musica.lyrics) {
-        setActiveTab('lyrics');
-      } else if (musica.chords) {
-        setActiveTab('chords');
-      } else {
-        setActiveTab('info');
-      }
-    }
-  }, [musica]);
+  }, [slug]);
 
   useEffect(() => {
     getMusica();
   }, [getMusica]);
 
+  // Funções de transposição
   const alterarTransposicao = (semitons: number) => {
     const novaTransposicao = transposicaoAtual + semitons;
     setTransposicaoAtual(novaTransposicao);
@@ -299,6 +352,7 @@ export default function MusicaDetalhesPage() {
     }
   };
 
+  // Efeito para sincronizar o tom selecionado quando a transposição muda
   useEffect(() => {
     if (musica) {
       const tomCalculado = transporTom(musica.key, transposicaoAtual);
@@ -323,637 +377,321 @@ export default function MusicaDetalhesPage() {
     }
   };
 
+  // Calcula dados transpostos
   const tomTransposto = musica ? transporTom(musica.key, transposicaoAtual) : '';
   const cifraTransposta = musica?.chords ? transporCifra(musica.chords, transposicaoAtual) : '';
-  const linkInfo = detectLinkType(musica?.link || '');
 
+  // Renderizar estado de carregamento
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 flex items-center justify-center p-4">
-        <div className="text-center">
-          <div className="w-16 h-16 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mx-auto"></div>
-          <p className="mt-6 text-lg text-gray-600 font-medium">Carregando música...</p>
+      <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6">
+        <div className="max-w-3xl mx-auto">
+          <div className="text-center py-16">
+            <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+            <p className="mt-4 text-lg text-gray-600">Carregando detalhes da música...</p>
+          </div>
         </div>
       </div>
     );
   }
 
+  // Renderizar estado de erro
   if (error || !musica) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-red-50 via-white to-orange-50 flex items-center justify-center p-4">
-        <div className="text-center max-w-md">
-          <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <svg className="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+      <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6">
+        <div className="max-w-3xl mx-auto">
+          <div className="text-center py-16 bg-white rounded-lg shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-16 w-16 mx-auto text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
+            <h2 className="mt-4 text-xl font-semibold text-gray-800">{error || "Música não encontrada"}</h2>
+            <p className="mt-2 text-gray-600">Não foi possível encontrar a música solicitada.</p>
+            <button 
+              onClick={() => router.push('/musicas')}
+              className="mt-6 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            >
+              Voltar para lista de músicas
+            </button>
           </div>
-          <h2 className="text-2xl font-bold text-gray-800 mb-2">{error || "Música não encontrada"}</h2>
-          <p className="text-gray-600 mb-6">Não foi possível encontrar a música solicitada.</p>
-          <button 
-            onClick={() => router.push('/musicas')}
-            className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-6 py-3 rounded-xl font-medium shadow-lg transition-all duration-200 transform hover:scale-105"
-          >
-            Voltar para lista
-          </button>
         </div>
       </div>
     );
   }
 
+  // Detectar tipo de link
+  const linkInfo = detectLinkType(musica.link || '');
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50">
-      <div className="max-w-6xl mx-auto px-4 py-6">
-        {/* Header com navegação */}
+    <div className="min-h-screen bg-gray-50 py-8 px-4 sm:px-6">
+      <div className="max-w-4xl mx-auto">
+        {/* Navegação de volta */}
         <div className="mb-6">
           <button
             onClick={() => router.back()}
-            className="inline-flex items-center text-indigo-600 hover:text-indigo-800 font-medium transition-colors duration-200"
+            className="inline-flex items-center text-sm font-medium text-blue-600 hover:text-blue-800"
           >
-            <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor">
+              <path fillRule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clipRule="evenodd" />
             </svg>
-            Voltar
+            Voltar para página anterior
           </button>
         </div>
 
-        {/* Hero Section */}
-        <div className="bg-white/80 backdrop-blur-sm shadow-xl rounded-3xl overflow-hidden mb-8 border border-white/50">
-          <div className="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 p-8 text-white relative overflow-hidden">
-            <div className="absolute inset-0 bg-black/10"></div>
-            <div className="relative z-10">
-              <h1 className="text-4xl md:text-5xl font-bold mb-3 leading-tight">{musica.title}</h1>
-              {musica.artist && (
-                <p className="text-xl text-indigo-100 mb-4 flex items-center">
-                  <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8a1 1 0 10-2 0A5 5 0 015 8a1 1 0 00-2 0 7.001 7.001 0 006 6.93V17H6a1 1 0 100 2h8a1 1 0 100-2h-3v-2.07z" clipRule="evenodd" />
-                  </svg>
-                  {musica.artist}
-                </p>
-              )}
-              
-              {/* Tags de informação */}
-              <div className="flex flex-wrap gap-3">
-                <span className="bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-medium">
-                  🎵 {tomTransposto}
-                  {transposicaoAtual !== 0 && (
-                    <span className="ml-1 text-xs bg-white/30 px-2 py-1 rounded">
-                      {transposicaoAtual > 0 ? '+' : ''}{transposicaoAtual}
-                    </span>
-                  )}
-                </span>
-                
-                {musica.bpm !== undefined && (
-                  <span className="bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-medium">
-                    ⏱️ {musica.bpm} BPM
-                  </span>
-                )}
-                
-                {musica.capo !== undefined && musica.capo > 0 && (
-                  <span className="bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-medium">
-                    🎸 Capo {musica.capo}ª
-                  </span>
-                )}
-                
-                {musica.link && (
-                  <a 
-                    href={musica.link} 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="bg-white/20 hover:bg-white/30 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 inline-flex items-center"
-                  >
-                    {linkInfo.type === 'youtube' ? (
-                      <>
-                        <svg className="w-4 h-4 mr-2" viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/>
-                        </svg>
-                        YouTube
-                      </>
-                    ) : linkInfo.type === 'spotify' ? (
-                      <>
-                        <svg className="w-4 h-4 mr-2" viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.42 1.56-.299.421-1.02.599-1.559.3z"/>
-                        </svg>
-                        Spotify
-                      </>
-                    ) : (
-                      <>
-                        <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                        </svg>
-                        Link
-                      </>
-                    )}
-                  </a>
-                )}
-              </div>
-            </div>
+        {/* Cabeçalho da música */}
+        <div className="bg-white shadow-sm rounded-lg overflow-hidden mb-6">
+          <div className="bg-gradient-to-r from-blue-600 to-indigo-700 px-6 py-8 text-white">
+            <h1 className="text-3xl font-bold">{musica.title}</h1>
+            {musica.artist && (
+              <p className="mt-2 text-xl text-blue-100">
+                <span className="inline-block mr-2">🎤</span>
+                {musica.artist}
+              </p>
+            )}
           </div>
 
-          {/* YouTube embed */}
-          {linkInfo.type === 'youtube' && linkInfo.id && (
-            <div className="p-6 bg-gradient-to-b from-gray-50 to-white">
-              <div className="relative aspect-video rounded-xl overflow-hidden shadow-lg">
-                <iframe 
-                  src={`https://www.youtube.com/embed/${linkInfo.id}`} 
-                  title={`${musica.title} - YouTube`}
-                  className="absolute inset-0 w-full h-full"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                  allowFullScreen
-                />
+          {/* Informações principais */}
+          <div className="p-6">
+            <div className="flex flex-wrap gap-4 mb-6">
+              <div className="bg-blue-50 px-4 py-2 rounded-full text-blue-800 font-medium">
+                <span className="inline-block mr-1">🎵</span> Tom: {tomTransposto}
+                {transposicaoAtual !== 0 && (
+                  <span className="ml-2 text-xs bg-blue-200 px-2 py-1 rounded">
+                    {transposicaoAtual > 0 ? '+' : ''}{transposicaoAtual}
+                  </span>
+                )}
               </div>
-            </div>
-          )}
-        </div>
 
-        {/* Tabs Navigation */}
-        <div className="bg-white/80 backdrop-blur-sm shadow-xl rounded-3xl overflow-hidden border border-white/50">
-          <div className="border-b border-gray-200">
-            <nav className="flex px-8">
+              {musica.bpm !== undefined && (
+                <div className="bg-purple-50 px-4 py-2 rounded-full text-purple-800 font-medium">
+                  <span className="inline-block mr-1">⏱️</span> {musica.bpm} BPM
+                </div>
+              )}
+
+              {musica.capo !== undefined && musica.capo > 0 && (
+                <div className="bg-amber-50 px-4 py-2 rounded-full text-amber-800 font-medium">
+                  <span className="inline-block mr-1">🎸</span> Capo: {musica.capo} casa
+                </div>
+              )}
+
+              {musica.link && (
+                <a 
+                  href={musica.link} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className={`inline-flex items-center px-4 py-2 rounded-full font-medium ${
+                    linkInfo.type === 'youtube' 
+                      ? 'bg-red-50 text-red-800 hover:bg-red-100' 
+                      : linkInfo.type === 'spotify'
+                      ? 'bg-green-50 text-green-800 hover:bg-green-100'
+                      : 'bg-gray-50 text-gray-800 hover:bg-gray-100'
+                  }`}
+                >
+                  {linkInfo.type === 'youtube' ? (
+                    <>
+                      <svg className="h-4 w-4 mr-2" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/>
+                      </svg>
+                      YouTube
+                    </>
+                  ) : linkInfo.type === 'spotify' ? (
+                    <>
+                      <svg className="h-4 w-4 mr-2" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.42 1.56-.299.421-1.02.599-1.559.3z"/>
+                      </svg>
+                      Spotify
+                    </>
+                  ) : (
+                    <>
+                      <svg className="h-4 w-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                        <polyline points="15 3 21 3 21 9"></polyline>
+                        <line x1="10" y1="14" x2="21" y2="3"></line>
+                      </svg>
+                      Acessar link
+                    </>
+                  )}
+                </a>
+              )}
+            </div>
+
+            {/* Incorporar vídeo do YouTube se disponível */}
+            {linkInfo.type === 'youtube' && linkInfo.id && (
+              <div className="mb-8">
+                <div className="relative pb-[56.25%] h-0 overflow-hidden rounded-lg shadow-md">
+                  <iframe 
+                    src={`https://www.youtube.com/embed/${linkInfo.id}`} 
+                    title={`${musica.title} - YouTube`}
+                    className="absolute top-0 left-0 w-full h-full border-0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                    allowFullScreen
+                  ></iframe>
+                </div>
+              </div>
+            )}
+
+            {/* Conteúdo principal */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              {/* Letra */}
               {musica.lyrics && (
-                <button
-                  onClick={() => setActiveTab('lyrics')}
-                  className={`py-4 px-4 border-b-2 font-medium text-sm transition-colors duration-200 ${
-                    activeTab === 'lyrics'
-                      ? 'border-indigo-500 text-indigo-600'
-                      : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                  }`}
-                >
-                  <div className="flex items-center">
-                    <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                    </svg>
-                    Letra
-                  </div>
-                </button>
-              )}
-              
-              {musica.chords && (
-                <button
-                  onClick={() => setActiveTab('chords')}
-                  className={`py-4 px-4 border-b-2 font-medium text-sm transition-colors duration-200 ${
-                    activeTab === 'chords'
-                      ? 'border-indigo-500 text-indigo-600'
-                      : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                  }`}
-                >
-                  <div className="flex items-center">
-                    <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19V6l6-6v7c0 1-1 1-1 1H9z" />
-                    </svg>
-                    Cifra
-                    {transposicaoAtual !== 0 && (
-                      <span className="ml-2 text-xs bg-indigo-100 text-indigo-800 px-2 py-1 rounded">
-                        {tomTransposto}
-                      </span>
-                    )}
-                  </div>
-                </button>
-              )}
-              
-              <button
-                onClick={() => setActiveTab('info')}
-                className={`py-4 px-4 border-b-2 font-medium text-sm transition-colors duration-200 ${
-                  activeTab === 'info'
-                    ? 'border-indigo-500 text-indigo-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                }`}
-              >
-                <div className="flex items-center">
-                  <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  Informações
-                </div>
-              </button>
-            </nav>
-          </div>
-
-          {/* Tab Content */}
-          <div className="p-8">
-            {/* Aba da Letra */}
-            {activeTab === 'lyrics' && musica.lyrics && (
-              <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-2xl font-bold text-gray-800 flex items-center">
-                    <svg className="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                    </svg>
-                    Letra da Música
+                <div className="col-span-1">
+                  <h2 className="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                    <span className="inline-block mr-2">📝</span> Letra
                   </h2>
-                  <div className="flex gap-3">
-                    <button
-                      onClick={() => setIsLyricsExpanded(!isLyricsExpanded)}
-                      className={`px-4 py-2 rounded-xl font-medium transition-all duration-200 hover:scale-105 flex items-center ${
-                        isLyricsExpanded 
-                          ? 'bg-red-500 hover:bg-red-600 text-white' 
-                          : 'bg-blue-500 hover:bg-blue-600 text-white'
-                      }`}
-                    >
-                      <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        {isLyricsExpanded ? (
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                        ) : (
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
-                        )}
-                      </svg>
-                      {isLyricsExpanded ? 'Minimizar' : 'Expandir'}
-                    </button>
-                    <button
-                      onClick={() => imprimirConteudo(musica, musica.lyrics || '', 'letra')}
-                      className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white px-4 py-2 rounded-xl font-medium shadow-lg transition-all duration-200 hover:scale-105 flex items-center"
-                    >
-                      <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                      </svg>
-                      Imprimir
-                    </button>
+                  <div className="bg-gray-50 p-5 rounded-lg border border-gray-200 shadow-inner overflow-auto max-h-[600px]">
+                    <pre className="whitespace-pre-wrap font-sans text-gray-800 leading-relaxed">{musica.lyrics}</pre>
                   </div>
-                </div>
-                
-                <div className={`bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-6 border border-gray-200 shadow-inner transition-all duration-300 ${
-                  isLyricsExpanded 
-                    ? 'fixed inset-4 z-50 overflow-auto' 
-                    : ''
-                }`}>
-                  {isLyricsExpanded && (
-                    <div className="flex justify-between items-center mb-4 sticky top-0 bg-white/90 backdrop-blur-sm rounded-xl p-3 border border-gray-200">
-                      <h3 className="text-lg font-semibold text-gray-800">Letra - {musica.title}</h3>
-                      <button
-                        onClick={() => setIsLyricsExpanded(false)}
-                        className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-full transition-colors duration-200"
-                      >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                      </button>
-                    </div>
-                  )}
-                  <div className={`custom-scrollbar ${isLyricsExpanded ? '' : 'max-h-96 overflow-y-auto'}`}>
-                    <pre className="whitespace-pre-wrap font-sans text-gray-800 leading-relaxed text-base">{musica.lyrics}</pre>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Aba da Cifra */}
-            {activeTab === 'chords' && musica.chords && (
-              <div className="space-y-6">
-                {/* Controles de Transposição */}
-                <div className="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-2xl p-6 border border-indigo-200/50">
-                  <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
-                    <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19V6l6-6v7c0 1-1 1-1 1H9z" />
-                    </svg>
-                    Transposição
-                  </h3>
                   
-                  <div className="flex flex-wrap gap-4 items-center">
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => alterarTransposicao(-1)}
-                        className="w-10 h-10 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center font-bold transition-all duration-200 hover:scale-105 shadow-lg"
-                      >
-                        −
-                      </button>
-                      <button
-                        onClick={() => alterarTransposicao(1)}
-                        className="w-10 h-10 bg-green-500 hover:bg-green-600 text-white rounded-full flex items-center justify-center font-bold transition-all duration-200 hover:scale-105 shadow-lg"
-                      >
-                        +
-                      </button>
-                    </div>
-
-                    <select
-                      value={tomSelecionado}
-                      onChange={(e) => selecionarTom(e.target.value)}
-                      className="px-4 py-2 bg-white border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-medium"
-                    >
-                      {obterTodosOsTons().map((tom) => (
-                        <option key={tom} value={tom}>{tom}</option>
-                      ))}
-                    </select>
-
-                    {transposicaoAtual !== 0 && (
-                      <button
-                        onClick={resetarTransposicao}
-                        className="px-4 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded-xl font-medium transition-all duration-200 hover:scale-105 shadow-lg"
-                      >
-                        Reset
-                      </button>
-                    )}
-                  </div>
-
-                  {transposicaoAtual !== 0 && (
-                    <div className="mt-4 p-3 bg-blue-100 rounded-xl">
-                      <p className="text-sm text-blue-800 font-medium">
-                        Transposto: {musica.key} → {tomTransposto} ({transposicaoAtual > 0 ? '+' : ''}{transposicaoAtual} semitons)
-                      </p>
-                    </div>
-                  )}
-                </div>
-
-                <div className="flex items-center justify-between">
-                  <h2 className="text-2xl font-bold text-gray-800 flex items-center">
-                    <svg className="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19V6l6-6v7c0 1-1 1-1 1H9z" />
-                    </svg>
-                    Cifra
-                    {transposicaoAtual !== 0 && (
-                      <span className="ml-2 text-sm bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full">
-                        {tomTransposto}
-                      </span>
-                    )}
-                  </h2>
-                  <div className="flex gap-3">
+                  {/* Botão de impressão da letra */}
+                  <div className="mt-4">
                     <button
-                      onClick={() => setIsChordsExpanded(!isChordsExpanded)}
-                      className={`px-4 py-2 rounded-xl font-medium transition-all duration-200 hover:scale-105 flex items-center ${
-                        isChordsExpanded 
-                          ? 'bg-red-500 hover:bg-red-600 text-white' 
-                          : 'bg-blue-500 hover:bg-blue-600 text-white'
-                      }`}
+                      onClick={() => imprimirLetra(musica)}
+                      className="inline-flex items-center px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
                     >
-                      <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        {isChordsExpanded ? (
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                        ) : (
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
-                        )}
-                      </svg>
-                      {isChordsExpanded ? 'Minimizar' : 'Expandir'}
-                    </button>
-                    <button
-                      onClick={() => imprimirConteudo(musica, cifraTransposta, 'cifra', tomTransposto)}
-                      className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white px-4 py-2 rounded-xl font-medium shadow-lg transition-all duration-200 hover:scale-105 flex items-center"
-                    >
-                      <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                       </svg>
-                      Imprimir
+                      Imprimir Letra
                     </button>
                   </div>
                 </div>
-                
-                <div className={`bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-6 border border-gray-200 shadow-inner transition-all duration-300 ${
-                  isChordsExpanded 
-                    ? 'fixed inset-4 z-50 overflow-auto' 
-                    : ''
-                }`}>
-                  {isChordsExpanded && (
-                    <div className="flex justify-between items-center mb-4 sticky top-0 bg-white/90 backdrop-blur-sm rounded-xl p-3 border border-gray-200">
-                      <h3 className="text-lg font-semibold text-gray-800">Cifra - {musica.title} ({tomTransposto})</h3>
-                      <button
-                        onClick={() => setIsChordsExpanded(false)}
-                        className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-full transition-colors duration-200"
-                      >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                      </button>
+              )}
+
+              {/* Cifras */}
+              {musica.chords && (
+                <div className="col-span-1">
+                  <div className="flex items-center justify-between mb-4">
+                    <h2 className="text-xl font-semibold text-gray-800 flex items-center">
+                      <span className="inline-block mr-2">🎸</span> Cifras
+                      {transposicaoAtual !== 0 && (
+                        <span className="ml-2 text-sm bg-indigo-100 text-indigo-800 px-2 py-1 rounded">
+                          Transposta para {tomTransposto}
+                        </span>
+                      )}
+                    </h2>
+                  </div>
+
+                  {/* Controles de Transposição movidos para o header de Cifras */}
+                  <div className="mb-4 p-4 bg-gradient-to-r from-indigo-50 to-purple-50 rounded-lg border border-indigo-200">
+                    <h3 className="text-sm font-semibold text-gray-800 mb-3 flex items-center">
+                      <span className="inline-block mr-2">🎼</span> Transposição de Tom
+                    </h3>
+                    
+                    <div className="flex flex-wrap gap-2 items-center">
+                      {/* Botões de ajuste rápido */}
+                      <div className="flex items-center gap-1">
+                        <button
+                          onClick={() => alterarTransposicao(-1)}
+                          className="inline-flex items-center px-2 py-1 bg-red-500 hover:bg-red-600 text-white text-sm font-medium rounded shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+                        >
+                          <svg className="h-3 w-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
+                          </svg>
+                          ½
+                        </button>
+                        
+                        <button
+                          onClick={() => alterarTransposicao(1)}
+                          className="inline-flex items-center px-2 py-1 bg-green-500 hover:bg-green-600 text-white text-sm font-medium rounded shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+                        >
+                          <svg className="h-3 w-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                          </svg>
+                          ½
+                        </button>
+                      </div>
+
+                      {/* Seletor de tom */}
+                      <div className="flex items-center gap-1">
+                        <label htmlFor="tom-select" className="text-xs font-medium text-gray-700">
+                          Tom:
+                        </label>
+                        <select
+                          id="tom-select"
+                          value={tomSelecionado}
+                          onChange={(e) => selecionarTom(e.target.value)}
+                          className="px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                          key={tomSelecionado}
+                        >
+                          {obterTodosOsTons().map((tom) => (
+                            <option key={tom} value={tom}>
+                              {tom}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      {/* Botão de reset */}
+                      {transposicaoAtual !== 0 && (
+                        <button
+                          onClick={resetarTransposicao}
+                          className="inline-flex items-center px-2 py-1 bg-gray-500 hover:bg-gray-600 text-white text-sm font-medium rounded shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500"
+                        >
+                          <svg className="h-3 w-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                          </svg>
+                          Original
+                        </button>
+                      )}
                     </div>
-                  )}
-                  <div className={`custom-scrollbar ${isChordsExpanded ? '' : 'max-h-96 overflow-y-auto'}`}>
-                    <pre className="whitespace-pre-wrap font-mono text-gray-800 leading-relaxed text-sm">{cifraTransposta}</pre>
+
+                    {/* Indicador de transposição */}
+                    {transposicaoAtual !== 0 && (
+                      <div className="mt-2 p-2 bg-blue-100 rounded">
+                        <p className="text-xs text-blue-800">
+                          <span className="font-medium">Transposição:</span> {transposicaoAtual > 0 ? '+' : ''}{transposicaoAtual} semitons
+                          <span className="ml-2">({musica.key} → {tomTransposto})</span>
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="bg-gray-50 p-5 rounded-lg border border-gray-200 shadow-inner overflow-auto max-h-[600px] font-mono">
+                    <pre className="whitespace-pre-wrap text-gray-800 leading-relaxed">{cifraTransposta}</pre>
+                  </div>
+                  
+                  {/* Botão de impressão da cifra */}
+                  <div className="mt-4">
+                    <button
+                      onClick={() => imprimirCifra(musica, cifraTransposta, tomTransposto)}
+                      className="inline-flex items-center px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+                    >
+                      <svg className="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                      </svg>
+                      Imprimir Cifra {transposicaoAtual !== 0 && `(${tomTransposto})`}
+                    </button>
                   </div>
                 </div>
-              </div>
-            )}-all duration-200 hover:scale-105 flex items-center"
-                        >
-                          <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                          </svg>
-                          Imprimir
-                        </button>
-                      </div>
-                      <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-6 border border-gray-200 shadow-inner">
-                        <div className="max-h-96 overflow-y-auto custom-scrollbar">
-                          <pre className="whitespace-pre-wrap font-sans text-gray-800 leading-relaxed text-base">{musica.lyrics}</pre>
-                        </div>
-                      </div>
-                    </div>
-                  )}
+              )}
+            </div>
 
-                  {/* Cifra */}
-                  {musica.chords && (
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between">
-                        <h2 className="text-2xl font-bold text-gray-800 flex items-center">
-                          <svg className="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19V6l6-6v7c0 1-1 1-1 1H9z" />
-                          </svg>
-                          Cifra
-                          {transposicaoAtual !== 0 && (
-                            <span className="ml-2 text-sm bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full">
-                              {tomTransposto}
-                            </span>
-                          )}
-                        </h2>
-                        <button
-                          onClick={() => imprimirConteudo(musica, cifraTransposta, 'cifra', tomTransposto)}
-                          className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white px-4 py-2 rounded-xl font-medium shadow-lg transition-all duration-200 hover:scale-105 flex items-center"
-                        >
-                          <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                          </svg>
-                          Imprimir
-                        </button>
-                      </div>
-                      <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-6 border border-gray-200 shadow-inner">
-                        <div className="max-h-96 overflow-y-auto custom-scrollbar">
-                          <pre className="whitespace-pre-wrap font-mono text-gray-800 leading-relaxed text-sm">{cifraTransposta}</pre>
-                        </div>
-                      </div>
-                    </div>
-                  )}
+            {/* Observações */}
+            {musica.notes && (
+              <div className="mt-8">
+                <h2 className="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                  <span className="inline-block mr-2">📌</span> Observações
+                </h2>
+                <div className="bg-yellow-50 p-5 rounded-lg border border-yellow-200">
+                  <p className="text-gray-800 whitespace-pre-wrap">{musica.notes}</p>
                 </div>
-              </div>
-            {/* Aba de Informações */}
-            {activeTab === 'info' && (
-              <div className="space-y-8">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {/* Informações Técnicas */}
-                  <div className="bg-gradient-to-br from-blue-50 to-indigo-100 rounded-2xl p-6 border border-blue-200">
-                    <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
-                      <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2-2V7a2 2 0 012-2h2a2 2 0 002 2v2a2 2 0 002 2h2a2 2 0 012-2V7a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 00-2 2h-2a2 2 0 00-2 2v6a2 2 0 01-2 2H9a2 2 0 01-2-2z" />
-                      </svg>
-                      Técnicas
-                    </h3>
-                    <div className="space-y-3">
-                      <div className="flex justify-between items-center">
-                        <span className="text-gray-600">Tom Original:</span>
-                        <span className="font-semibold text-blue-800 bg-blue-200 px-2 py-1 rounded">{musica.key}</span>
-                      </div>
-                      {musica.bpm !== undefined && (
-                        <div className="flex justify-between items-center">
-                          <span className="text-gray-600">BPM:</span>
-                          <span className="font-semibold text-purple-800 bg-purple-200 px-2 py-1 rounded">{musica.bpm}</span>
-                        </div>
-                      )}
-                      {musica.capo !== undefined && musica.capo > 0 && (
-                        <div className="flex justify-between items-center">
-                          <span className="text-gray-600">Capo:</span>
-                          <span className="font-semibold text-amber-800 bg-amber-200 px-2 py-1 rounded">{musica.capo}ª casa</span>
-                        </div>
-                      )}
-                      <div className="flex justify-between items-center">
-                        <span className="text-gray-600">Tom Atual:</span>
-                        <span className="font-semibold text-green-800 bg-green-200 px-2 py-1 rounded">{tomTransposto}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Conteúdo Disponível */}
-                  <div className="bg-gradient-to-br from-green-50 to-emerald-100 rounded-2xl p-6 border border-green-200">
-                    <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
-                      <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                      </svg>
-                      Conteúdo
-                    </h3>
-                    <div className="space-y-3">
-                      <div className="flex justify-between items-center">
-                        <span className="text-gray-600">Letra:</span>
-                        <span className={`px-2 py-1 rounded text-sm font-medium ${
-                          musica.lyrics ? 'bg-green-200 text-green-800' : 'bg-red-200 text-red-800'
-                        }`}>
-                          {musica.lyrics ? 'Disponível' : 'Não disponível'}
-                        </span>
-                      </div>
-                      <div className="flex justify-between items-center">
-                        <span className="text-gray-600">Cifra:</span>
-                        <span className={`px-2 py-1 rounded text-sm font-medium ${
-                          musica.chords ? 'bg-green-200 text-green-800' : 'bg-red-200 text-red-800'
-                        }`}>
-                          {musica.chords ? 'Disponível' : 'Não disponível'}
-                        </span>
-                      </div>
-                      <div className="flex justify-between items-center">
-                        <span className="text-gray-600">Link:</span>
-                        <span className={`px-2 py-1 rounded text-sm font-medium ${
-                          musica.link ? 'bg-green-200 text-green-800' : 'bg-red-200 text-red-800'
-                        }`}>
-                          {musica.link ? 'Disponível' : 'Não disponível'}
-                        </span>
-                      </div>
-                      <div className="flex justify-between items-center">
-                        <span className="text-gray-600">Observações:</span>
-                        <span className={`px-2 py-1 rounded text-sm font-medium ${
-                          musica.notes ? 'bg-green-200 text-green-800' : 'bg-red-200 text-red-800'
-                        }`}>
-                          {musica.notes ? 'Disponível' : 'Não disponível'}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Ações Rápidas */}
-                  <div className="bg-gradient-to-br from-purple-50 to-pink-100 rounded-2xl p-6 border border-purple-200">
-                    <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
-                      <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                      </svg>
-                      Ações
-                    </h3>
-                    <div className="space-y-3">
-                      {musica.lyrics && (
-                        <button
-                          onClick={() => setActiveTab('lyrics')}
-                          className="w-full bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-xl font-medium transition-colors duration-200 flex items-center justify-center"
-                        >
-                          <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                          </svg>
-                          Ver Letra
-                        </button>
-                      )}
-                      {musica.chords && (
-                        <button
-                          onClick={() => setActiveTab('chords')}
-                          className="w-full bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-xl font-medium transition-colors duration-200 flex items-center justify-center"
-                        >
-                          <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19V6l6-6v7c0 1-1 1-1 1H9z" />
-                          </svg>
-                          Ver Cifra
-                        </button>
-                      )}
-                      {musica.lyrics && (
-                        <button
-                          onClick={() => imprimirConteudo(musica, musica.lyrics || '', 'letra')}
-                          className="w-full bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2 rounded-xl font-medium transition-colors duration-200 flex items-center justify-center"
-                        >
-                          <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                          </svg>
-                          Imprimir Letra
-                        </button>
-                      )}
-                      {musica.chords && (
-                        <button
-                          onClick={() => imprimirConteudo(musica, cifraTransposta, 'cifra', tomTransposto)}
-                          className="w-full bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-xl font-medium transition-colors duration-200 flex items-center justify-center"
-                        >
-                          <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                          </svg>
-                          Imprimir Cifra
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Observações */}
-                {musica.notes && (
-                  <div className="bg-gradient-to-br from-yellow-50 to-orange-100 rounded-2xl p-6 border border-yellow-200">
-                    <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
-                      <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
-                      </svg>
-                      Observações
-                    </h3>
-                    <div className="bg-white/70 rounded-xl p-4">
-                      <p className="text-gray-800 whitespace-pre-wrap leading-relaxed">{musica.notes}</p>
-                    </div>
-                  </div>
-                )}
               </div>
             )}
           </div>
         </div>
 
-        {/* Footer */}
-        <div className="text-center mt-8">
+        {/* Botão de voltar (rodapé) */}
+        <div className="text-center mb-8">
           <Link 
             href="/home/musicas" 
-            className="inline-flex items-center bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-8 py-4 rounded-2xl font-medium shadow-xl transition-all duration-200 hover:scale-105"
+            className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
           >
-            <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+              <path fillRule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clipRule="evenodd" />
             </svg>
-            Ver todas as músicas
+            Ver todas as músicas cadastradas
           </Link>
         </div>
       </div>
-
-      {/* Custom Styles */}
-      <style jsx>{`
-        .custom-scrollbar::-webkit-scrollbar {
-          width: 8px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-          background: #f1f5f9;
-          border-radius: 4px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-          background: #cbd5e1;
-          border-radius: 4px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: #94a3b8;
-        }
-      `}</style>
     </div>
   );
 }
