@@ -123,7 +123,7 @@ export default function AdminDashboardOptimized() {
           <div className="relative p-6 sm:p-8">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div className="flex items-center space-x-4">
-                <div className="bg-white bg-opacity-20 backdrop-blur-sm p-3 rounded-xl">
+                <div className="bg-green bg-opacity-20 backdrop-blur-sm p-3 rounded-xl">
                   <LayoutDashboard size={32} className="text-white" />
                 </div>
                 <div>
@@ -135,7 +135,7 @@ export default function AdminDashboardOptimized() {
               </div>
               
               {/* Data e hora atual */}
-              <div className="bg-white bg-opacity-15 backdrop-blur-sm rounded-lg p-3 text-right">
+              <div className="bg-green bg-opacity-15 backdrop-blur-sm rounded-lg p-3 text-right">
                 <p className="text-xs text-blue-100 uppercase tracking-wider font-medium">Hoje</p>
                 <p className="text-lg font-semibold">
                   {new Date().toLocaleDateString('pt-BR', { 
