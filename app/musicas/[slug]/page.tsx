@@ -832,36 +832,4 @@ export default function MusicaDetalhesPage() {
       </div>
     </div>
   );
-}a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                    </svg>
-                    Imprimir Letra
-                  </button>
-                </div>
-                
-                <div className="bg-gray-50 rounded-xl p-6 sm:p-8 border border-gray-200 max-h-[600px] overflow-y-auto">
-                  <pre className="whitespace-pre-wrap font-sans text-gray-800 leading-relaxed text-base sm:text-lg">
-                    {musica.lyrics}
-                  </pre>
-                </div>
-              </div>
-            )}
-
-            {/* Aba Cifra */}
-            {activeTab === 'cifra' && musica.chords && (
-              <div>
-                <div className="flex flex-col lg:flex-row lg:justify-between lg:items-start mb-6 gap-4">
-                  <h2 className="text-2xl font-bold text-gray-900">
-                    Cifra
-                    {transposicaoAtual !== 0 && (
-                      <span className="ml-3 text-base bg-blue-100 text-blue-800 px-3 py-1 rounded-full font-medium">
-                        Tom: {tomTransposto}
-                      </span>
-                    )}
-                  </h2>
-                  
-                  <button
-                    onClick={() => imprimirCifra(musica, cifraTransposta, tomTransposto)}
-                    className="inline-flex items-center bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-colors shadow-sm"
-                  >
-                    <svg className="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4
+}
