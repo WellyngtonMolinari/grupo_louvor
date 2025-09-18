@@ -1,12 +1,9 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { Query } from 'appwrite'
-import { databases } from '@/lib/appwrite'
+import { useState } from 'react'
 import Link from 'next/link'
-
-const databaseId = '683a470f0024487be249'
-const collectionId = '683a47460009c3f3aaba'
+import { useOfflineData } from '@/hooks/use-offline-data'
+import { SyncStatus } from '@/components/sync-status'
 
 interface Musica {
   $id: string
@@ -49,24 +46,8 @@ function createSlug(title: string): string {
 }
 
 export default function MusicasPage() {
-  const [musicas, setMusicas] = useState<Musica[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const { data: musicas, loading: isLoading, error } = useOfflineData<Musica>('musicas')
   const [searchTerm, setSearchTerm] = useState('')
-
-  const getMusicas = async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const res = await databases.listDocuments(databaseId, collectionId, [Query.orderDesc("$createdAt"), Query.limit(100000)])
-      setMusicas(res.documents as unknown as Musica[])
-    } catch (err) {
-      console.error("Erro ao buscar músicas:", err)
-      setError("Não foi possível carregar as músicas. Por favor, tente novamente mais tarde.")
-    } finally {
-      setIsLoading(false)
-    }
-  }
 
   // Filtrar músicas com base no termo de busca
   const filteredMusicas = musicas.filter(musica => 
@@ -74,14 +55,14 @@ export default function MusicasPage() {
     (musica.artist && musica.artist.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
-  useEffect(() => {
-    getMusicas()
-  }, [])
-
   return (
     <main className="min-h-screen bg-gray-50 py-8 px-4 sm:px-6">
       <div className="max-w-5xl mx-auto">
         <div className="text-center mb-10">
+          <div className="flex justify-between items-center mb-4">
+            <div></div>
+            <SyncStatus />
+          </div>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Repertório</h1>
           <p className="text-gray-600">Explore nosso acervo de músicas para louvor e adoração</p>
         </div>

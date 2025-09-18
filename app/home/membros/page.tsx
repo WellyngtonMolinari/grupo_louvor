@@ -1,25 +1,20 @@
 
 'use client'
 
-import { useEffect, useState, useMemo } from 'react'
-import { Query } from 'appwrite'
-import { databases } from '@/lib/appwrite'
-import { Card, CardContent } from '@/components/ui/card' // Assuming Card components
-import { Input } from '@/components/ui/input' // Assuming Input component
-import { Badge } from '@/components/ui/badge' // Assuming Badge component
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select' // Assuming Select components
+import { useMemo, useState } from 'react'
+import { Card, CardContent } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { motion, AnimatePresence } from 'framer-motion'
-import { User, Search, Filter, Loader2, Users } from 'lucide-react' // Icons
-
-const databaseId = '683a470f0024487be249'
-const collectionId = '683a4a00001737acf313'
+import { User, Search, Filter, Loader2, Users } from 'lucide-react'
+import { useOfflineData } from '@/hooks/use-offline-data'
+import { SyncStatus } from '@/components/sync-status'
 
 interface Membro {
   $id: string
   name: string
   roles: string[] // Array of role values (e.g., ['vocal', 'violao'])
-  // Add optional avatar field if you have it in your database
-  // avatarUrl?: string 
 }
 
 const roleOptions = [
@@ -57,30 +52,9 @@ const itemVariants = {
 }
 
 export default function MembrosUsuarioPageImproved() {
-  const [membros, setMembros] = useState<Membro[]>([])
-  const [isLoading, setIsLoading] = useState(true)
+  const { data: membros, loading: isLoading, error } = useOfflineData<Membro>('membros')
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedRole, setSelectedRole] = useState('all') // Default to 'all'
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    const getMembros = async () => {
-      setIsLoading(true)
-      setError(null)
-      try {
-        const res = await databases.listDocuments(databaseId, collectionId, [
-          Query.orderAsc('name') // Keep ordering by name
-        ])
-        setMembros(res.documents as unknown as Membro[])
-      } catch (err) {
-        console.error("Erro ao buscar membros:", err)
-        setError("Não foi possível carregar os membros. Tente novamente.")
-      } finally {
-        setIsLoading(false)
-      }
-    }
-    getMembros()
-  }, [])
 
   // Memoized filtered members list
   const filteredMembros = useMemo(() => {
@@ -102,8 +76,7 @@ export default function MembrosUsuarioPageImproved() {
         <h1 className="text-2xl md:text-3xl font-bold text-gray-800 flex items-center">
           <Users className="mr-3 h-7 w-7 text-blue-600" /> Membros do Louvor
         </h1>
-        {/* Add a count display? */}
-        {/* {!isLoading && <span className="text-sm text-gray-500">({filteredMembros.length} encontrados)</span>} */}
+        <SyncStatus />
       </div>
 
       {/* Search and Filter Controls */}
