@@ -7,7 +7,11 @@ export function useOfflineData<T>(collection: string) {
   const [data, setData] = useState<T[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [isOnline, setIsOnline] = useState(false);
+
+  useEffect(() => {
+    setIsOnline(typeof navigator !== 'undefined' ? navigator.onLine : false);
+  }, []);
   const [lastSync, setLastSync] = useState<number | null>(null);
   const [pendingSync, setPendingSync] = useState(0);
 
@@ -49,8 +53,8 @@ export function useOfflineData<T>(collection: string) {
   const updateItem = useCallback(async (id: string, itemData: Partial<T>) => {
     try {
       const updatedItem = await syncManager.updateItem(collection, id, itemData as Record<string, unknown>);
-      setData(prev => prev.map(item => 
-        (item as any).$id === id ? updatedItem as T : item
+      setData(prev => prev.map((item) => 
+        ((item as { $id: string }).$id === id ? updatedItem as T : item)
       ));
       
       const pendingCount = await syncManager.getPendingSyncCount();
@@ -66,7 +70,7 @@ export function useOfflineData<T>(collection: string) {
   const deleteItem = useCallback(async (id: string) => {
     try {
       await syncManager.deleteItem(collection, id);
-      setData(prev => prev.filter(item => (item as any).$id !== id));
+      setData(prev => prev.filter((item: T) => (item as { $id: string }).$id !== id));
       
       const pendingCount = await syncManager.getPendingSyncCount();
       setPendingSync(pendingCount);
