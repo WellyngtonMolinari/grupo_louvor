@@ -1,13 +1,9 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { databases } from '@/lib/appwrite'
-import { Query } from 'appwrite'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
-
-const databaseId = '683a470f0024487be249'
-const escalasCollection = '683a4a8300222bee5da5'
-const musicasCollection = '683a47460009c3f3aaba'
+import { useOfflineData } from '@/hooks/use-offline-data'
+import { SyncStatus } from '@/components/sync-status'
 
 interface Escala {
   $id: string
@@ -104,43 +100,23 @@ function safeFormatDateForDisplay(dateString: string | null | undefined): string
 }
 
 export default function ResumoEscalasPage() {
-  const [escalas, setEscalas] = useState<Escala[]>([])
-  const [musicas, setMusicas] = useState<Record<string, Musica>>({}) // Store musicas as object for faster lookup
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const { data: escalas, loading: isLoadingEscalas, error: escalasError } = useOfflineData<Escala>('escalas')
+  const { data: musicasArray, loading: isLoadingMusicas, error: musicasError } = useOfflineData<Musica>('musicas')
+  
+  const [musicas, setMusicas] = useState<Record<string, Musica>>({})
+  const isLoading = isLoadingEscalas || isLoadingMusicas
+  const error = escalasError || musicasError
 
+  // Transform musicas array to object for faster lookup
   useEffect(() => {
-    const fetchData = async () => {
-      setIsLoading(true)
-      setError(null)
-
-      try {
-        // Buscar escalas
-        const escalasResponse = await databases.listDocuments(databaseId, escalasCollection, [
-          Query.orderDesc('$createdAt'),
-        ])
-
-        // Buscar músicas e transformá-las em um objeto para lookup rápido
-        const musicasResponse = await databases.listDocuments(databaseId, musicasCollection)
-        const musicasMap = (musicasResponse.documents as unknown as Musica[]).reduce((acc, m) => {
-            if (m.$id && m.title) { // Ensure id and title exist
-                acc[m.title.toLowerCase()] = m; // Use lowercase title as key for case-insensitive lookup
-            }
-            return acc;
-        }, {} as Record<string, Musica>);
-
-        setEscalas(escalasResponse.documents as unknown as Escala[])
-        setMusicas(musicasMap)
-      } catch (err) {
-        console.error("Erro ao buscar dados:", err)
-        setError("Não foi possível carregar as escalas. Por favor, tente novamente mais tarde.")
-      } finally {
-        setIsLoading(false)
+    const musicasMap = musicasArray.reduce((acc, m) => {
+      if (m.$id && m.title) {
+        acc[m.title.toLowerCase()] = m;
       }
-    }
-
-    fetchData()
-  }, [])
+      return acc;
+    }, {} as Record<string, Musica>);
+    setMusicas(musicasMap);
+  }, [musicasArray]);
 
   // Função para encontrar a música pelo título (case-insensitive)
   const findMusicaByTitle = (title: string): Musica | undefined => {
@@ -171,7 +147,10 @@ export default function ResumoEscalasPage() {
   return (
     // CONTAINER AJUSTADO: Mantém largura máxima controlada mas permite melhor uso do espaço
     <main className="max-w-5xl mx-auto p-4 space-y-6 md:space-y-8"> 
-      <h1 className="text-3xl md:text-4xl font-bold text-center text-gray-800">📋 Resumo das Escalas</h1>
+      <div className="flex justify-between items-center">
+        <h1 className="text-3xl md:text-4xl font-bold text-gray-800">📋 Resumo das Escalas</h1>
+        <SyncStatus />
+      </div>
 
       {error && (
         <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-center text-lg" role="alert">
