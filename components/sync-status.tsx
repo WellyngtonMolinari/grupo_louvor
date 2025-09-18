@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button';
 import { syncManager } from '@/lib/sync-manager';
 
 export function SyncStatus() {
-  const [isOnline, setIsOnline] = useState(navigator.onLine);
+  // MUDANÇA 1: Inicialize o estado com 'false' para ser seguro no servidor.
+  const [isOnline, setIsOnline] = useState(false);
   const [pendingSync, setPendingSync] = useState(0);
   const [lastSync, setLastSync] = useState<number | null>(null);
   const [syncing, setSyncing] = useState(false);
@@ -15,7 +16,6 @@ export function SyncStatus() {
     const pending = await syncManager.getPendingSyncCount();
     setPendingSync(pending);
     
-    // Get the most recent sync time from all collections
     const membrosSync = await syncManager.getLastSyncTime('membros');
     const musicasSync = await syncManager.getLastSyncTime('musicas');
     const escalasSync = await syncManager.getLastSyncTime('escalas');
@@ -41,6 +41,9 @@ export function SyncStatus() {
   };
 
   useEffect(() => {
+    // MUDANÇA 2: Defina o estado online real assim que o componente montar no cliente.
+    setIsOnline(navigator.onLine);
+
     updateStatus();
 
     const handleOnline = () => {
@@ -55,7 +58,6 @@ export function SyncStatus() {
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
 
-    // Update status periodically
     const interval = setInterval(updateStatus, 30000);
 
     return () => {
@@ -117,4 +119,3 @@ export function SyncStatus() {
     </div>
   );
 }
-

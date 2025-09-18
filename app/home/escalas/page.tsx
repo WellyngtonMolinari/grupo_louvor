@@ -32,18 +32,18 @@ const roleLabels: Record<string, string> = {
 
 // Função para criar slug a partir do título
 function createSlug(title: string): string {
-  if (!title) return ''; // Handle null or empty titles
+  if (!title) return '';
   return title
     .toLowerCase()
-    .normalize('NFD') // Normaliza caracteres acentuados
-    .replace(/[\u0300-\u036f]/g, '') // Remove acentos
-    .replace(/[^\w\s-]/g, '') // Remove caracteres especiais
-    .replace(/\s+/g, '-') // Substitui espaços por hífens
-    .replace(/--+/g, '-') // Remove hífens duplicados
-    .trim(); // Remove espaços no início e fim
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\w\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/--+/g, '-')
+    .trim();
 }
 
-// Função auxiliar para formatar nomes (agora lida com string ou array)
+// Função auxiliar para formatar nomes
 function formatNames(namesInput: string | string[] | undefined | null): string {
   if (!namesInput) {
     return '';
@@ -52,10 +52,8 @@ function formatNames(namesInput: string | string[] | undefined | null): string {
   let namesArray: string[] = [];
 
   if (Array.isArray(namesInput)) {
-    // Se for um array de nomes
     namesArray = namesInput.map(name => String(name).trim()).filter(name => name);
   } else if (typeof namesInput === 'string') {
-    // Se for uma string, tenta separar por vírgula
     namesArray = namesInput.split(',')
                            .map(name => name.trim())
                            .filter(name => name);
@@ -71,7 +69,6 @@ function formatNames(namesInput: string | string[] | undefined | null): string {
   if (namesArray.length === 1) {
     return namesArray[0];
   }
-  // Junta múltiplos nomes com ' e '
   return namesArray.join(' e ');
 }
 
@@ -84,10 +81,8 @@ function safeFormatDateForDisplay(dateString: string | null | undefined): string
             console.error("Invalid date string received for display:", dateString);
             return 'Data inválida';
         }
-        // Adjust for timezone offset before displaying
         const timezoneOffset = dateObject.getTimezoneOffset() * 60000;
         const adjustedDate = new Date(dateObject.getTime() + timezoneOffset);
-        // Use options for consistent formatting
         return adjustedDate.toLocaleDateString('pt-BR', {
             day: '2-digit',
             month: '2-digit',
@@ -104,6 +99,7 @@ export default function ResumoEscalasPage() {
   const { data: musicasArray, loading: isLoadingMusicas, error: musicasError } = useOfflineData<Musica>('musicas')
   
   const [musicas, setMusicas] = useState<Record<string, Musica>>({})
+  const [expandedCard, setExpandedCard] = useState<string | null>(null)
   const isLoading = isLoadingEscalas || isLoadingMusicas
   const error = escalasError || musicasError
 
@@ -118,59 +114,66 @@ export default function ResumoEscalasPage() {
     setMusicas(musicasMap);
   }, [musicasArray]);
 
-  // Função para encontrar a música pelo título (case-insensitive)
+  // Função para encontrar a música pelo título
   const findMusicaByTitle = (title: string): Musica | undefined => {
     if (!title) return undefined;
     return musicas[title.toLowerCase()];
   }
 
+  // Toggle card expansion
+  const toggleCard = (id: string) => {
+    setExpandedCard(expandedCard === id ? null : id)
+  }
+
   // Renderizar esqueletos de carregamento
   const renderSkeletons = () => {
     return Array(3).fill(0).map((_, index) => (
-      // Skeleton ajustado para as novas proporções
-      <li key={`skeleton-${index}`} className="border rounded-lg p-6 shadow-sm bg-white animate-pulse">
-        <div className="h-8 bg-gray-200 rounded w-3/4 mb-6"></div>
-        <div className="space-y-4">
-          <div className="h-6 bg-gray-200 rounded w-1/2 mb-3"></div>
-          <div className="h-6 bg-gray-200 rounded w-1/3"></div>
-          <div className="h-6 bg-gray-200 rounded w-2/3"></div>
+      <li key={`skeleton-${index}`} className="bg-white rounded-2xl shadow-sm animate-pulse overflow-hidden">
+        <div className="p-4 sm:p-5">
+          <div className="h-6 bg-gray-200 rounded-lg w-3/4 mb-3"></div>
+          <div className="h-5 bg-gray-200 rounded-lg w-1/2"></div>
         </div>
-        <div className="mt-5 space-y-4">
-          <div className="h-6 bg-gray-200 rounded w-1/4 mb-3"></div>
-          <div className="h-6 bg-gray-200 rounded w-1/2"></div>
-          <div className="h-6 bg-gray-200 rounded w-2/5"></div>
+        <div className="px-4 pb-4 sm:px-5 sm:pb-5 space-y-3">
+          <div className="h-4 bg-gray-200 rounded w-2/3"></div>
+          <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+          <div className="h-4 bg-gray-200 rounded w-3/4"></div>
         </div>
       </li>
     ))
   }
 
   return (
-    // CONTAINER AJUSTADO: Mantém largura máxima controlada mas permite melhor uso do espaço
-    <main className="max-w-5xl mx-auto p-4 space-y-6 md:space-y-8"> 
-      <div className="flex justify-between items-center">
-        <h1 className="text-3xl md:text-4xl font-bold text-gray-800">📋 Resumo das Escalas</h1>
+    <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-6">
+      {/* Header com título e sincronização */}
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-800 flex items-center gap-2">
+          <span className="text-2xl sm:text-3xl">📋</span>
+          <span>Resumo das Escalas</span>
+        </h1>
         <SyncStatus />
       </div>
 
+      {/* Mensagem de erro */}
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-center text-lg" role="alert">
-          <span className="block sm:inline">{error}</span>
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm sm:text-base" role="alert">
+          <span className="block">{error}</span>
         </div>
       )}
 
+      {/* Lista de escalas */}
       {isLoading ? (
-        <ul className="space-y-6 md:space-y-8">
+        <ul className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
           {renderSkeletons()}
         </ul>
       ) : escalas.length === 0 ? (
-        <div className="text-center py-12 bg-white rounded-lg shadow-sm">
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 mx-auto text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+        <div className="text-center py-16 bg-white rounded-2xl shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-16 w-16 mx-auto text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
           </svg>
-          <p className="mt-4 text-xl text-gray-600">Nenhuma escala cadastrada ainda.</p>
+          <p className="mt-4 text-lg sm:text-xl text-gray-500">Nenhuma escala cadastrada ainda.</p>
         </div>
       ) : (
-        <ul className="space-y-6 md:space-y-8">
+        <ul className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
           {escalas.map((escala) => {
             let members: Record<string, string | string[]> = {};
             let songs: string[] = [];
@@ -183,84 +186,144 @@ export default function ResumoEscalasPage() {
 
             const sortedRoles = Object.keys(roleLabels)
             const displayDate = safeFormatDateForDisplay(escala.date)
+            const isExpanded = expandedCard === escala.$id
+            const hasMembers = sortedRoles.some(role => formatNames(members[role]))
 
             return (
               <li
                 key={escala.$id}
-                // PADDING AJUSTADO: Mantém bom espaçamento sem exagerar
-                className="border border-gray-200 rounded-lg p-6 shadow-sm bg-white hover:shadow-md transition-shadow duration-300 space-y-5" 
+                className="bg-white rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden border border-gray-100"
               >
-                {/* Header: Date and Period - FONTE AUMENTADA MAS PROPORCIONADA */}
-                <div className="font-semibold text-xl md:text-2xl bg-gradient-to-r from-green-50 to-teal-50 p-4 rounded-md"> 
-                  <span className="mr-2">📅</span>
-                  {displayDate} - {escala.period === 'manhã'
-                    ? <span className="text-amber-600">🌅 Manhã (EBD)</span>
-                    : <span className="text-indigo-600">🌙 Noite (Culto Adoração)</span>}
-                </div>
+                {/* Header do Card - Sempre visível */}
+                <button
+                  onClick={() => toggleCard(escala.$id)}
+                  className="w-full text-left focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-inset"
+                >
+                  <div className={`p-4 sm:p-5 ${escala.period === 'manhã' 
+                    ? 'bg-gradient-to-r from-amber-50 to-orange-50 border-b border-amber-100' 
+                    : 'bg-gradient-to-r from-indigo-50 to-purple-50 border-b border-indigo-100'}`}>
+                    
+                    <div className="flex justify-between items-start gap-2">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 text-base sm:text-lg font-semibold text-gray-800 mb-1">
+                          <span>📅</span>
+                          <span>{displayDate}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          {escala.period === 'manhã' ? (
+                            <span className="inline-flex items-center gap-1 text-sm sm:text-base text-amber-700 font-medium">
+                              <span>🌅</span> Manhã (EBD)
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 text-sm sm:text-base text-indigo-700 font-medium">
+                              <span>🌙</span> Noite (Culto)
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      
+                      {/* Ícone de expandir/recolher */}
+                      <div className="flex-shrink-0">
+                        <svg 
+                          className={`w-5 h-5 text-gray-400 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
+                          fill="none" 
+                          stroke="currentColor" 
+                          viewBox="0 0 24 24"
+                        >
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </div>
+                    </div>
 
-                {/* Music Section - TÍTULO EM COR NEUTRA */}
-                <div>
-                  <strong className="flex items-center text-lg md:text-xl text-gray-800 mb-3"> 
-                    <span className="mr-2">🎶</span> Músicas (Ordem de execução):
-                  </strong>
-                  {Array.isArray(songs) && songs.length > 0 ? (
-                    <ol className="list-decimal list-inside space-y-2 text-base md:text-lg text-gray-700"> 
-                      {songs.map((songTitle: string, i: number) => {
-                        const musica = findMusicaByTitle(songTitle)
-                        const slug = musica ? createSlug(musica.title) : createSlug(songTitle)
-                        return (
-                          <li key={i}>
-                            <Link
-                              href={`/musicas/${slug}`}
-                              className="inline-flex items-center gap-1 text-teal-700 font-medium underline underline-offset-2 active:scale-95 transition-transform hover:text-teal-800"
-                            >
-                              {songTitle}
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                className="h-4 w-4"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                              >
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                              </svg>
-                            </Link>
-                          </li>
-                        )
-                      })}
-                    </ol>
-                  ) : (
-                    <p className="text-base md:text-lg text-gray-500 italic">Nenhuma música selecionada.</p>
-                  )}
-                </div>
+                    {/* Preview compacto - sempre visível */}
+                    <div className="mt-3 space-y-1">
+                      <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-600">
+                        <span>🎵</span>
+                        <span className="truncate">
+                          {songs.length > 0 ? `${songs.length} música${songs.length !== 1 ? 's' : ''}` : 'Sem músicas'}
+                        </span>
+                      </div>
+                      {hasMembers && (
+                        <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-600">
+                          <span>👥</span>
+                          <span className="truncate">
+                            {sortedRoles.filter(role => formatNames(members[role])).length} {sortedRoles.filter(role => formatNames(members[role])).length !== 1 ? 'funções' : 'não'} preenchida{sortedRoles.filter(role => formatNames(members[role])).length !== 1 ? 's' : ''}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </button>
 
-                {/* Team Section - TÍTULO TAMBÉM EM COR NEUTRA */}
-                <div>
-                  <strong className="flex items-center text-lg md:text-xl text-gray-800 mb-3"> 
-                    <span className="mr-2">👥</span> Equipe escalada:
-                  </strong>
-                  {/* ESPAÇAMENTO AJUSTADO */}
-                  <ul className="grid grid-cols-1 gap-x-4 gap-y-2 text-base md:text-lg text-gray-700"> 
-                    {sortedRoles
-                      .filter(role => {
-                          const memberValue = members[role];
-                          return formatNames(memberValue); // Filter roles that actually have formatted names
-                      })
-                      .map((role) => {
-                        const memberValue = members[role];
-                        const formattedNames = formatNames(memberValue);
-                        return (
-                          <li key={role} className="flex items-start break-words"> 
-                            <span className="font-medium mr-2 whitespace-nowrap">{roleLabels[role] || role}:</span>
-                            <span className="min-w-0">{formattedNames}</span> 
-                          </li>
-                        );
-                    })}
-                    {/* Show message if no members were assigned */}
-                    {sortedRoles.filter(role => formatNames(members[role])).length === 0 && (
-                         <li className="text-gray-500 italic col-span-full text-base md:text-lg">Nenhum membro escalado.</li>
-                    )}
-                  </ul>
+                {/* Conteúdo expandido */}
+                <div className={`transition-all duration-300 ease-in-out ${
+                  isExpanded ? 'max-h-[800px] opacity-100' : 'max-h-0 opacity-0 overflow-hidden'
+                }`}>
+                  <div className="p-4 sm:p-5 space-y-4">
+                    {/* Seção de Músicas */}
+                    <div>
+                      <h3 className="flex items-center gap-2 text-sm sm:text-base font-semibold text-gray-700 mb-2">
+                        <span>🎶</span> Músicas (Ordem)
+                      </h3>
+                      {Array.isArray(songs) && songs.length > 0 ? (
+                        <ol className="space-y-1.5 ml-6">
+                          {songs.map((songTitle: string, i: number) => {
+                            const musica = findMusicaByTitle(songTitle)
+                            const slug = musica ? createSlug(musica.title) : createSlug(songTitle)
+                            return (
+                              <li key={i} className="flex items-start gap-2 text-sm sm:text-base">
+                                <span className="text-gray-400 font-medium mt-0.5">{i + 1}.</span>
+                                <Link
+                                  href={`/musicas/${slug}`}
+                                  className="text-teal-600 hover:text-teal-700 font-medium underline-offset-2 hover:underline active:scale-95 transition-transform inline-flex items-center gap-1"
+                                >
+                                  <span className="break-words">{songTitle}</span>
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    className="h-3 w-3 flex-shrink-0"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                  >
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                                  </svg>
+                                </Link>
+                              </li>
+                            )
+                          })}
+                        </ol>
+                      ) : (
+                        <p className="text-sm text-gray-500 italic ml-6">Nenhuma música selecionada.</p>
+                      )}
+                    </div>
+
+                    {/* Seção de Equipe */}
+                    <div>
+                      <h3 className="flex items-center gap-2 text-sm sm:text-base font-semibold text-gray-700 mb-2">
+                        <span>👥</span> Equipe Escalada
+                      </h3>
+                      {hasMembers ? (
+                        <div className="space-y-1.5 ml-6">
+                          {sortedRoles
+                            .filter(role => formatNames(members[role]))
+                            .map((role) => {
+                              const memberValue = members[role];
+                              const formattedNames = formatNames(memberValue);
+                              return (
+                                <div key={role} className="flex items-start gap-2 text-sm sm:text-base">
+                                  <span className="font-medium text-gray-700 whitespace-nowrap">
+                                    {roleLabels[role] || role}:
+                                  </span>
+                                  <span className="text-gray-600 break-words">{formattedNames}</span>
+                                </div>
+                              );
+                          })}
+                        </div>
+                      ) : (
+                        <p className="text-sm text-gray-500 italic ml-6">Nenhum membro escalado.</p>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </li>
             )
