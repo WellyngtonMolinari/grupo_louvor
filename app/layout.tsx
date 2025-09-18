@@ -6,8 +6,8 @@ import { PWAProvider } from '@/components/pwa-provider'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata = {
-  title: 'Grupo de Louvor',
-  description: 'Aplicação do Grupo de Louvor',
+  title: 'Grupo Louvor',
+  description: 'Aplicativo do Grupo de Louvor da IPI Jac',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
