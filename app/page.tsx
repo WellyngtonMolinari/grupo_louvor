@@ -1,6 +1,10 @@
 // app/page.tsx
-import { redirect } from 'next/navigation'
 
 export default function RootPage() {
-  redirect('/home')
+  return (
+    <div>
+      <h1>Página de Teste</h1>
+      <p>Se você está vendo isso, a rota raiz está funcionando.</p>
+    </div>
+  )
 }

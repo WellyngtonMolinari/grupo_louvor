@@ -1,13 +1,23 @@
-import withPWA from 'next-pwa';
+// next.config.mjs
+import withSerwistInit from "@serwist/next";
 
+const withSerwist = withSerwistInit({
+  swSrc: "app/sw.js", // Caminho para o seu service worker customizado
+  swDest: "public/sw.js",
+});
+
+/** @type {import('next').NextConfig} */
 const nextConfig = {
-  // your Next.js config
+  // Sua configuração do Next.js continua aqui...
+  async redirects() {
+    return [
+      {
+        source: '/',
+        destination: '/home',
+        permanent: true,
+      },
+    ];
+  },
 };
 
-export default withPWA({
-  dest: 'public',
-  register: true,
-  skipWaiting: true,
-})(nextConfig);
-
-
+export default withSerwist(nextConfig);
