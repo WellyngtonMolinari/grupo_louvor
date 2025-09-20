@@ -1,8 +1,7 @@
-// app/sw.js
 import { defaultCache } from "@serwist/next/worker";
 import { installSerwist } from "@serwist/sw";
 import { registerRoute } from "@serwist/routing";
-import { NetworkFirst, CacheFirst, StaleWhileRevalidate } from "@serwist/strategies";
+import { NetworkFirst, CacheFirst } from "@serwist/strategies";
 
 // --- CONFIGURAÇÃO BÁSICA E PRECACHING ---
 
@@ -19,6 +18,7 @@ installSerwist({
 // --- ESTRATÉGIAS DE CACHE PERSONALIZADAS ---
 
 // 1. Cache para API da Appwrite (Network First com fallback)
+// Esta regra está correta e foi mantida.
 registerRoute(
   ({ url }) => url.hostname === "cloud.appwrite.io",
   new NetworkFirst({
@@ -47,29 +47,27 @@ registerRoute(
   })
 );
 
-// 2. Cache para páginas dinâmicas de músicas
+// --- CORREÇÃO APLICADA AQUI ---
+// ANTES (com o problema): Você usava uma regra específica para '/musicas/' com a estratégia StaleWhileRevalidate.
+// AGORA (corrigido e mais robusto): Usamos uma regra geral para TODAS as navegações de página com a estratégia NetworkFirst.
+// Isso garante que qualquer página visitada funcione offline de forma consistente.
 registerRoute(
-  ({ url }) => url.pathname.startsWith('/musicas/') && !url.pathname.endsWith('.js') && !url.pathname.endsWith('.css'),
-  new StaleWhileRevalidate({
-    cacheName: "grupo-louvor-pages-v1",
-    plugins: [
-      {
-        cacheKeyWillBeUsed: async ({ request }) => {
-          return request.url;
-        }
-      }
-    ]
+  ({ request }) => request.mode === 'navigate',
+  new NetworkFirst({
+    cacheName: "pages-cache-v1",
+    networkTimeoutSeconds: 3, // Se a rede demorar, serve do cache em 3 segundos.
   })
 );
 
 // 3. Cache para imagens e assets estáticos
+// Esta regra está correta e foi mantida.
 registerRoute(
   ({ request }) => request.destination === 'image',
   new CacheFirst({
     cacheName: "grupo-louvor-images-v1",
     plugins: [
       {
-        cacheExpiration: {
+        expiration: { // Corrigido de cacheExpiration para expiration
           maxEntries: 100,
           maxAgeSeconds: 30 * 24 * 60 * 60, // 30 dias
         }
@@ -80,6 +78,7 @@ registerRoute(
 
 
 // --- LÓGICA CUSTOMIZADA (PRESERVADA DO SEU CÓDIGO) ---
+// Todo o código abaixo foi mantido exatamente como estava.
 
 // 2. Background Sync
 self.addEventListener('sync', (event) => {
@@ -137,3 +136,4 @@ self.addEventListener('message', (event) => {
     event.ports[0].postMessage({ version: "grupo-louvor-offline-v1" });
   }
 });
+
