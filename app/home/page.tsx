@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { Card, CardContent } from '@/components/ui/card' // Assuming Card components are available
 import { motion } from 'framer-motion'
 import { Users, Music, Calendar, Home } from 'lucide-react' // Using lucide-react for icons
+import { PushNotificationSetup } from '@/components/push-notification-setup'
 
 // Define the structure for dashboard items, including icons
 const items = [
@@ -99,6 +100,11 @@ export default function HomeDashboardImproved() {
               </Card>
             </Link>
           ))}
+        </motion.div>
+
+        {/* Push Notification Setup */}
+        <motion.div variants={itemVariants}>
+          <PushNotificationSetup />
         </motion.div>
       </motion.main>
 

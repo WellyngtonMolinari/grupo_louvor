@@ -1,9 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useOfflineData } from '@/hooks/use-offline-data'
 import { SyncStatus } from '@/components/sync-status'
+import { offlineMusicService } from '@/lib/offline-music'
 
 interface Musica {
   $id: string
@@ -48,6 +49,18 @@ function createSlug(title: string): string {
 export default function MusicasPage() {
   const { data: musicas, loading: isLoading, error } = useOfflineData<Musica>('musicas')
   const [searchTerm, setSearchTerm] = useState('')
+
+  // Pré-carrega as músicas no cache offline quando a lista é carregada
+  useEffect(() => {
+    if (musicas.length > 0) {
+      // Pré-carrega as primeiras 10 músicas mais acessadas
+      const musicasParaPrecarregar = musicas.slice(0, 10);
+      musicasParaPrecarregar.forEach(musica => {
+        const slug = createSlug(musica.title);
+        offlineMusicService.preloadMusic(slug);
+      });
+    }
+  }, [musicas]);
 
   // Filtrar músicas com base no termo de busca
   const filteredMusicas = musicas.filter(musica => 

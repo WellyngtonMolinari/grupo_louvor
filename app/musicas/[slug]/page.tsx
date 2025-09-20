@@ -1,13 +1,9 @@
 'use client'
 
 import { useEffect, useState, useCallback } from 'react'
-import { databases } from '@/lib/appwrite'
-import { Query } from 'appwrite'
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
-
-const databaseId = '683a470f0024487be249'
-const collectionId = '683a47460009c3f3aaba'
+import { offlineMusicService } from '@/lib/offline-music'
 
 interface Musica {
   $id: string
@@ -315,14 +311,10 @@ export default function MusicaDetalhesPage() {
     setError(null);
 
     try {
-      const res = await databases.listDocuments(
-        databaseId, 
-        collectionId, 
-        [Query.equal('slug', slug)]
-      );
-
-      if (res.documents.length > 0) {
-        const musicaData = res.documents[0] as unknown as Musica;
+      // Usa o serviço offline que tenta online primeiro e depois cache
+      const musicaData = await offlineMusicService.getMusicBySlug(slug);
+      
+      if (musicaData) {
         setMusica(musicaData);
         setTomSelecionado(musicaData.key); // Inicializa com o tom original
       } else {

@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import { ID, Query } from 'appwrite'
 import { databases } from '@/lib/appwrite' // Assuming this path is correct
+import { pushNotificationService } from '@/lib/push-notifications'
 
 const databaseId = '683a470f0024487be249'
 const collectionId = '683a4a8300222bee5da5'
@@ -192,8 +193,38 @@ export default function EscalasAdminPage() {
       if (editId) {
         await databases.updateDocument(databaseId, collectionId, editId, data);
         setEditId(null);
+        
+        // Notifica sobre atualização da escala (apenas se notificações estiverem ativas)
+        try {
+          const isSubscribed = await pushNotificationService.isSubscribed();
+          if (isSubscribed) {
+            await pushNotificationService.notifyScheduleUpdate({
+              date,
+              changes: ['Escala foi atualizada pelo administrador']
+            });
+          }
+        } catch (notificationError) {
+          console.warn('Erro ao enviar notificação:', notificationError);
+          // Não bloqueia o fluxo principal se a notificação falhar
+        }
       } else {
         await databases.createDocument(databaseId, collectionId, ID.unique(), data);
+        
+        // Notifica sobre nova escala criada (apenas se notificações estiverem ativas)
+        try {
+          const isSubscribed = await pushNotificationService.isSubscribed();
+          if (isSubscribed) {
+            const memberNames = Object.values(membersToSave).flat();
+            await pushNotificationService.notifyNewSchedule({
+              date,
+              members: memberNames,
+              songs: selectedSongs
+            });
+          }
+        } catch (notificationError) {
+          console.warn('Erro ao enviar notificação:', notificationError);
+          // Não bloqueia o fluxo principal se a notificação falhar
+        }
       }
 
       // Reset form
@@ -202,7 +233,9 @@ export default function EscalasAdminPage() {
       setSelectedSongs([]);
       setSelectedMembersByRole({});
       setMusicSearchTerm('');
-      await getData(); // Refresh data
+      
+      // Refresh data - garantir que a lista seja atualizada
+      await getData();
     } catch (err) {
       console.error("Erro ao salvar escala:", err);
       setError("Falha ao salvar a escala. Verifique os dados e tente novamente.");
