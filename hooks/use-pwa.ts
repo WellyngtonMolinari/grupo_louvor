@@ -91,8 +91,14 @@ export function usePWA() {
     };
   }, []);
 
-  // O resto do seu hook permanece igual, pois são funções auxiliares
-  const requestNotificationPermission = async () => { /* ...código original... */ };
+  const requestNotificationPermission = async () => {
+    if ('Notification' in window) {
+      const permission = await Notification.requestPermission();
+      return permission === 'granted';
+    }
+    return false;
+  };
+
   const showNotification = (title: string, options?: NotificationOptions) => {
     if ('Notification' in window) {
       if (Notification.permission === 'granted') {
@@ -100,7 +106,14 @@ export function usePWA() {
       }
     }
   };
-  const syncData = async () => { /* ...código original... */ };
+
+  const syncData = async () => {
+    try {
+      await syncManager.syncData();
+    } catch (error) {
+      console.error('Erro ao sincronizar dados:', error);
+    }
+  };
 
   const reloadApp = () => {
     if (updateAvailable && navigator.serviceWorker.controller) {

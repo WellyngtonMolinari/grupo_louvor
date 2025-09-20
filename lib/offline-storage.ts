@@ -28,6 +28,7 @@ export class OfflineStorage {
         if (!db.objectStoreNames.contains('musicas')) {
           const musicasStore = db.createObjectStore('musicas', { keyPath: '$id' });
           musicasStore.createIndex('title', 'title', { unique: false });
+          musicasStore.createIndex('slug', 'slug', { unique: true });
         }
 
         if (!db.objectStoreNames.contains('escalas')) {
@@ -165,6 +166,34 @@ export class OfflineStorage {
 
       request.onsuccess = () => resolve();
       request.onerror = () => reject(request.error);
+    });
+  }
+
+  async getItemByField(collection: string, field: string, value: string): Promise<unknown | null> {
+    if (!this.db) await this.init();
+
+    return new Promise((resolve, reject) => {
+      const transaction = this.db!.transaction([collection], 'readonly');
+      const store = transaction.objectStore(collection);
+      
+      // Se existe índice para o campo, usa ele
+      if (store.indexNames.contains(field)) {
+        const index = store.index(field);
+        const request = index.get(value);
+        
+        request.onsuccess = () => resolve(request.result || null);
+        request.onerror = () => reject(request.error);
+      } else {
+        // Caso contrário, busca manualmente
+        const request = store.getAll();
+        
+        request.onsuccess = () => {
+          const items = request.result;
+          const found = items.find((item: Record<string, unknown>) => item[field] === value);
+          resolve(found || null);
+        };
+        request.onerror = () => reject(request.error);
+      }
     });
   }
 

@@ -1,46 +1,38 @@
 // app/sw.js
-import { PrecacheController } from "@serwist/precaching";
+import { defaultCache } from "@serwist/next/worker";
+import { installSerwist } from "@serwist/sw";
 import { registerRoute } from "@serwist/routing";
-import { NetworkFirst } from "@serwist/strategies";
+import { NetworkFirst, CacheFirst, StaleWhileRevalidate } from "@serwist/strategies";
 
 // --- CONFIGURAÇÃO BÁSICA E PRECACHING ---
 
-// self.__SW_MANIFEST é uma variável especial injetada pelo Serwist/Next.js
-// com a lista de todos os arquivos do seu app (páginas, chunks de JS, CSS, etc).
-const precacheController = new PrecacheController({
-  cacheName: "grupo-louvor-offline-v1", // Seu antigo CACHE_NAME
-  manifest: self.__SW_MANIFEST,
-  fallbackToNetwork: true,
-});
-
-self.addEventListener("install", (event) => {
-  console.log("[SW] Installing & Caching app shell...");
-  event.waitUntil(precacheController.install(event));
-});
-
-self.addEventListener("activate", (event) => {
-  console.log("[SW] Activating & Deleting old caches...");
-  event.waitUntil(precacheController.activate(event));
-});
-
-self.addEventListener("message", (event) => {
-  if (event.data && event.data.type === "SKIP_WAITING") {
-    self.skipWaiting();
-  }
+// Inicialização do Serwist com cache padrão do Next.js
+installSerwist({
+  precacheEntries: self.__SW_MANIFEST,
+  skipWaiting: true,
+  clientsClaim: true,
+  navigationPreload: true,
+  runtimeCaching: defaultCache,
 });
 
 
-// --- ESTRATÉGIAS DE CACHE (ROTEAMENTO) ---
+// --- ESTRATÉGIAS DE CACHE PERSONALIZADAS ---
 
-// 1. Rota para a API da Appwrite (Network First, com fallback customizado)
+// 1. Cache para API da Appwrite (Network First com fallback)
 registerRoute(
   ({ url }) => url.hostname === "cloud.appwrite.io",
   new NetworkFirst({
-    cacheName: "grupo-louvor-data-v1", // Seu antigo DATA_CACHE_NAME
+    cacheName: "grupo-louvor-api-v1",
     plugins: [
       {
-        // Este plugin é acionado se a rede e o cache falharem.
+        cacheKeyWillBeUsed: async ({ request }) => {
+          // Remove parâmetros de timestamp para melhor cache
+          const url = new URL(request.url);
+          url.searchParams.delete('_t');
+          return url.toString();
+        },
         handlerDidError: async () => {
+          // Fallback quando rede e cache falham
           return new Response(JSON.stringify({
             documents: [],
             total: 0,
@@ -55,9 +47,36 @@ registerRoute(
   })
 );
 
-// OBS: As rotas para o App Shell (suas páginas, ícones, etc.) e outras
-// requisições são tratadas automaticamente pelo `precacheController`.
-// Não precisamos mais das funções manuais `handleAppShellRequest` e `handleOtherRequests`.
+// 2. Cache para páginas dinâmicas de músicas
+registerRoute(
+  ({ url }) => url.pathname.startsWith('/musicas/') && !url.pathname.endsWith('.js') && !url.pathname.endsWith('.css'),
+  new StaleWhileRevalidate({
+    cacheName: "grupo-louvor-pages-v1",
+    plugins: [
+      {
+        cacheKeyWillBeUsed: async ({ request }) => {
+          return request.url;
+        }
+      }
+    ]
+  })
+);
+
+// 3. Cache para imagens e assets estáticos
+registerRoute(
+  ({ request }) => request.destination === 'image',
+  new CacheFirst({
+    cacheName: "grupo-louvor-images-v1",
+    plugins: [
+      {
+        cacheExpiration: {
+          maxEntries: 100,
+          maxAgeSeconds: 30 * 24 * 60 * 60, // 30 dias
+        }
+      }
+    ]
+  })
+);
 
 
 // --- LÓGICA CUSTOMIZADA (PRESERVADA DO SEU CÓDIGO) ---
