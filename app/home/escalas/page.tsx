@@ -129,25 +129,25 @@ export default function ResumoEscalasPage() {
   const renderSkeletons = () => {
     return Array(3).fill(0).map((_, index) => (
       <li key={`skeleton-${index}`} className="bg-white rounded-2xl shadow-sm animate-pulse overflow-hidden">
-        <div className="p-4 sm:p-5">
-          <div className="h-6 bg-gray-200 rounded-lg w-3/4 mb-3"></div>
-          <div className="h-5 bg-gray-200 rounded-lg w-1/2"></div>
+        <div className="p-5 sm:p-6">
+          <div className="h-7 bg-gray-200 rounded-lg w-3/4 mb-4"></div>
+          <div className="h-6 bg-gray-200 rounded-lg w-1/2"></div>
         </div>
-        <div className="px-4 pb-4 sm:px-5 sm:pb-5 space-y-3">
-          <div className="h-4 bg-gray-200 rounded w-2/3"></div>
-          <div className="h-4 bg-gray-200 rounded w-1/2"></div>
-          <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+        <div className="px-5 pb-5 sm:px-6 sm:pb-6 space-y-3">
+          <div className="h-5 bg-gray-200 rounded w-2/3"></div>
+          <div className="h-5 bg-gray-200 rounded w-1/2"></div>
+          <div className="h-5 bg-gray-200 rounded w-3/4"></div>
         </div>
       </li>
     ))
   }
 
   return (
-    <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-6">
+    <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5 sm:space-y-7">
       {/* Header com título e sincronização */}
-      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
-        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-800 flex items-center gap-2">
-          <span className="text-2xl sm:text-3xl">📋</span>
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-800 flex items-center gap-3">
+          <span className="text-3xl sm:text-4xl">📋</span>
           <span>Resumo das Escalas</span>
         </h1>
         <SyncStatus />
@@ -155,25 +155,25 @@ export default function ResumoEscalasPage() {
 
       {/* Mensagem de erro */}
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm sm:text-base" role="alert">
+        <div className="bg-red-50 border border-red-200 text-red-700 px-5 py-4 rounded-xl text-base sm:text-lg" role="alert">
           <span className="block">{error}</span>
         </div>
       )}
 
       {/* Lista de escalas */}
       {isLoading ? (
-        <ul className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
+        <ul className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-7">
           {renderSkeletons()}
         </ul>
       ) : escalas.length === 0 ? (
-        <div className="text-center py-16 bg-white rounded-2xl shadow-sm">
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-16 w-16 mx-auto text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <div className="text-center py-20 bg-white rounded-2xl shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-20 w-20 mx-auto text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
           </svg>
-          <p className="mt-4 text-lg sm:text-xl text-gray-500">Nenhuma escala cadastrada ainda.</p>
+          <p className="mt-5 text-xl sm:text-2xl text-gray-500">Nenhuma escala cadastrada ainda.</p>
         </div>
       ) : (
-        <ul className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
+        <ul className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-7">
           {escalas.map((escala) => {
             let members: Record<string, string | string[]> = {};
             let songs: string[] = [];
@@ -199,23 +199,23 @@ export default function ResumoEscalasPage() {
                   onClick={() => toggleCard(escala.$id)}
                   className="w-full text-left focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-inset"
                 >
-                  <div className={`p-4 sm:p-5 ${escala.period === 'manhã' 
+                  <div className={`p-5 sm:p-6 ${escala.period === 'manhã' 
                     ? 'bg-gradient-to-r from-amber-50 to-orange-50 border-b border-amber-100' 
                     : 'bg-gradient-to-r from-indigo-50 to-purple-50 border-b border-indigo-100'}`}>
                     
-                    <div className="flex justify-between items-start gap-2">
+                    <div className="flex justify-between items-start gap-3">
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 text-base sm:text-lg font-semibold text-gray-800 mb-1">
+                        <div className="flex items-center gap-3 text-xl sm:text-2xl font-semibold text-gray-800 mb-2">
                           <span>📅</span>
                           <span>{displayDate}</span>
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-3">
                           {escala.period === 'manhã' ? (
-                            <span className="inline-flex items-center gap-1 text-sm sm:text-base text-amber-700 font-medium">
+                            <span className="inline-flex items-center gap-2 text-base sm:text-lg text-amber-700 font-medium">
                               <span>🌅</span> Manhã (EBD)
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 text-sm sm:text-base text-indigo-700 font-medium">
+                            <span className="inline-flex items-center gap-2 text-base sm:text-lg text-indigo-700 font-medium">
                               <span>🌙</span> Noite (Culto)
                             </span>
                           )}
@@ -225,7 +225,7 @@ export default function ResumoEscalasPage() {
                       {/* Ícone de expandir/recolher */}
                       <div className="flex-shrink-0">
                         <svg 
-                          className={`w-5 h-5 text-gray-400 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
+                          className={`w-6 h-6 text-gray-400 transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`}
                           fill="none" 
                           stroke="currentColor" 
                           viewBox="0 0 24 24"
@@ -236,18 +236,18 @@ export default function ResumoEscalasPage() {
                     </div>
 
                     {/* Preview compacto - sempre visível */}
-                    <div className="mt-3 space-y-1">
-                      <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-600">
+                    <div className="mt-4 space-y-2">
+                      <div className="flex items-center gap-3 text-sm sm:text-base text-gray-600">
                         <span>🎵</span>
                         <span className="truncate">
                           {songs.length > 0 ? `${songs.length} música${songs.length !== 1 ? 's' : ''}` : 'Sem músicas'}
                         </span>
                       </div>
                       {hasMembers && (
-                        <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-600">
+                        <div className="flex items-center gap-3 text-sm sm:text-base text-gray-600">
                           <span>👥</span>
                           <span className="truncate">
-                            {sortedRoles.filter(role => formatNames(members[role])).length} {sortedRoles.filter(role => formatNames(members[role])).length !== 1 ? 'funções' : 'não'} preenchida{sortedRoles.filter(role => formatNames(members[role])).length !== 1 ? 's' : ''}
+                            {sortedRoles.filter(role => formatNames(members[role])).length} {sortedRoles.filter(role => formatNames(members[role])).length !== 1 ? 'funções' : 'função'} preenchida{sortedRoles.filter(role => formatNames(members[role])).length !== 1 ? 's' : ''}
                           </span>
                         </div>
                       )}
@@ -255,76 +255,84 @@ export default function ResumoEscalasPage() {
                   </div>
                 </button>
 
-                {/* Conteúdo expandido */}
-                <div className={`transition-all duration-300 ease-in-out ${
-                  isExpanded ? 'max-h-[800px] opacity-100' : 'max-h-0 opacity-0 overflow-hidden'
-                }`}>
-                  <div className="p-4 sm:p-5 space-y-4">
-                    {/* Seção de Músicas */}
-                    <div>
-                      <h3 className="flex items-center gap-2 text-sm sm:text-base font-semibold text-gray-700 mb-2">
-                        <span>🎶</span> Músicas (Ordem)
-                      </h3>
-                      {Array.isArray(songs) && songs.length > 0 ? (
-                        <ol className="space-y-1.5 ml-6">
-                          {songs.map((songTitle: string, i: number) => {
-                            const musica = findMusicaByTitle(songTitle)
-                            const slug = musica ? createSlug(musica.title) : createSlug(songTitle)
-                            return (
-                              <li key={i} className="flex items-start gap-2 text-sm sm:text-base">
-                                <span className="text-gray-400 font-medium mt-0.5">{i + 1}.</span>
-                                <Link
-                                  href={`/musicas/${slug}`}
-                                  className="text-teal-600 hover:text-teal-700 font-medium underline-offset-2 hover:underline active:scale-95 transition-transform inline-flex items-center gap-1"
-                                >
-                                  <span className="break-words">{songTitle}</span>
-                                  <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    className="h-3 w-3 flex-shrink-0"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
-                                  >
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                                  </svg>
-                                </Link>
-                              </li>
-                            )
-                          })}
-                        </ol>
-                      ) : (
-                        <p className="text-sm text-gray-500 italic ml-6">Nenhuma música selecionada.</p>
-                      )}
-                    </div>
-
-                    {/* Seção de Equipe */}
-                    <div>
-                      <h3 className="flex items-center gap-2 text-sm sm:text-base font-semibold text-gray-700 mb-2">
-                        <span>👥</span> Equipe Escalada
-                      </h3>
-                      {hasMembers ? (
-                        <div className="space-y-1.5 ml-6">
-                          {sortedRoles
-                            .filter(role => formatNames(members[role]))
-                            .map((role) => {
-                              const memberValue = members[role];
-                              const formattedNames = formatNames(memberValue);
+                {/* Conteúdo expandido - Cada card funciona independentemente */}
+                <div 
+                  className={`border-t border-gray-100 transition-all duration-300 ease-in-out ${
+                    isExpanded 
+                      ? 'max-h-screen opacity-100 visible' 
+                      : 'max-h-0 opacity-0 invisible overflow-hidden'
+                  }`}
+                  style={{
+                    transitionProperty: 'max-height, opacity, visibility',
+                    maxHeight: isExpanded ? '1000px' : '0px'
+                  }}
+                >
+                  <div className={`p-5 sm:p-6 space-y-6 ${isExpanded ? '' : 'pointer-events-none'}`}>
+                      {/* Seção de Músicas */}
+                      <div>
+                        <h3 className="flex items-center gap-3 text-lg sm:text-xl font-semibold text-gray-700 mb-4">
+                          <span>🎶</span> Músicas (Ordem)
+                        </h3>
+                        {Array.isArray(songs) && songs.length > 0 ? (
+                          <ol className="space-y-3 ml-8">
+                            {songs.map((songTitle: string, i: number) => {
+                              const musica = findMusicaByTitle(songTitle)
+                              const slug = musica ? createSlug(musica.title) : createSlug(songTitle)
                               return (
-                                <div key={role} className="flex items-start gap-2 text-sm sm:text-base">
-                                  <span className="font-medium text-gray-700 whitespace-nowrap">
-                                    {roleLabels[role] || role}:
-                                  </span>
-                                  <span className="text-gray-600 break-words">{formattedNames}</span>
-                                </div>
-                              );
-                          })}
-                        </div>
-                      ) : (
-                        <p className="text-sm text-gray-500 italic ml-6">Nenhum membro escalado.</p>
-                      )}
+                                <li key={i} className="flex items-start gap-3 text-base sm:text-lg">
+                                  <span className="text-gray-400 font-medium mt-1 text-lg">{i + 1}.</span>
+                                  <Link
+                                    href={`/musicas/${slug}`}
+                                    className="text-teal-600 hover:text-teal-700 font-medium underline-offset-2 hover:underline active:scale-95 transition-transform inline-flex items-center gap-2 leading-relaxed"
+                                  >
+                                    <span className="break-words">{songTitle}</span>
+                                    <svg
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      className="h-4 w-4 flex-shrink-0"
+                                      fill="none"
+                                      viewBox="0 0 24 24"
+                                      stroke="currentColor"
+                                    >
+                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                                    </svg>
+                                  </Link>
+                                </li>
+                              )
+                            })}
+                          </ol>
+                        ) : (
+                          <p className="text-base text-gray-500 italic ml-8">Nenhuma música selecionada.</p>
+                        )}
+                      </div>
+
+                      {/* Seção de Equipe */}
+                      <div>
+                        <h3 className="flex items-center gap-3 text-lg sm:text-xl font-semibold text-gray-700 mb-4">
+                          <span>👥</span> Equipe Escalada
+                        </h3>
+                        {hasMembers ? (
+                          <div className="space-y-3 ml-8">
+                            {sortedRoles
+                              .filter(role => formatNames(members[role]))
+                              .map((role) => {
+                                const memberValue = members[role];
+                                const formattedNames = formatNames(memberValue);
+                                return (
+                                  <div key={role} className="flex items-start gap-3 text-base sm:text-lg leading-relaxed">
+                                    <span className="font-medium text-gray-700 whitespace-nowrap">
+                                      {roleLabels[role] || role}:
+                                    </span>
+                                    <span className="text-gray-600 break-words">{formattedNames}</span>
+                                  </div>
+                                );
+                            })}
+                          </div>
+                        ) : (
+                          <p className="text-base text-gray-500 italic ml-8">Nenhum membro escalado.</p>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
               </li>
             )
           })}
