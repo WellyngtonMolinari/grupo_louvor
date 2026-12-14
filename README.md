@@ -1,48 +1,68 @@
-# ⚡ Node.js Starter Function
+# Grupo de Louvor — IPI Jac
 
-A simple starter function. Edit `src/main.js` to get started and create something awesome! 🚀
+Aplicação web para apoiar a organização do grupo de louvor, com áreas para consulta de músicas, membros e escalas.
 
-## 🧰 Usage
+> Repositório de uma aplicação em desenvolvimento. A documentação e os arquivos de configuração ainda precisam de uma revisão de consistência antes de considerar o projeto pronto para instalação ou deploy.
 
-### GET /ping
+## Funcionalidades presentes no código
 
-- Returns a "Pong" message.
+- **Músicas:** páginas de consulta do repertório e visualização individual por identificador amigável.
+- **Membros:** área de consulta e gerenciamento de integrantes.
+- **Escalas:** páginas para visualizar e administrar escalas.
+- **Área administrativa:** interfaces separadas para gerenciamento de músicas, membros e escalas.
+- **PWA:** manifesto, ícones, componentes de instalação, indicador de conexão e service worker.
+- **Uso offline:** módulos para armazenamento local, consulta de dados offline e sincronização.
+- **Integração Appwrite:** cliente configurado para autenticação e banco de dados de músicas, membros e escalas.
 
-**Response**
+## Tecnologias identificadas
 
-Sample `200` Response:
+- Next.js com App Router
+- React e TypeScript
+- Tailwind CSS
+- Appwrite
+- Serwist para integração do service worker
+- IndexedDB para armazenamento local no navegador
 
-```text
-Pong
-```
+## Estrutura principal
 
-### GET, POST, PUT, PATCH, DELETE /
+| Caminho | Responsabilidade |
+|---|---|
+| `app/home/` | Área principal: músicas, membros e escalas |
+| `app/admin/` | Telas administrativas |
+| `app/musicas/[slug]/` | Página individual de música |
+| `components/` | Componentes de interface e recursos PWA |
+| `hooks/` | Hooks de PWA e dados offline |
+| `lib/` | Integração Appwrite, armazenamento e sincronização |
+| `public/` | Manifesto, ícones e arquivos públicos |
+| `PWA_*.md` | Anotações e guias das implementações PWA |
 
-- Returns a "Learn More" JSON response.
+## Configuração necessária
 
-**Response**
+A integração Appwrite lê as seguintes variáveis de ambiente:
 
-Sample `200` Response:
+- `NEXT_PUBLIC_APPWRITE_ENDPOINT`
+- `NEXT_PUBLIC_APPWRITE_PROJECT_ID`
+- `NEXT_PUBLIC_APPWRITE_DATABASE_ID`
+- `NEXT_PUBLIC_APPWRITE_MUSICS_COLLECTION_ID`
+- `NEXT_PUBLIC_APPWRITE_MEMBERS_COLLECTION_ID`
+- `NEXT_PUBLIC_APPWRITE_SCHEDULES_COLLECTION_ID`
 
-```json
-{
-  "motto": "Build like a team of hundreds_",
-  "learn": "https://appwrite.io/docs",
-  "connect": "https://appwrite.io/discord",
-  "getInspired": "https://builtwith.appwrite.io"
-}
-```
+Configure os valores no ambiente local ou na plataforma de hospedagem. Não publique credenciais ou arquivos `.env` com valores reais.
 
-## ⚙️ Configuration
+## Estado da configuração
 
-| Setting           | Value         |
-| ----------------- | ------------- |
-| Runtime           | Node (18.0)   |
-| Entrypoint        | `src/main.js` |
-| Build Commands    | `npm install` |
-| Permissions       | `any`         |
-| Timeout (Seconds) | 15            |
+O código contém uma aplicação Next.js, mas o `package.json` e o `package-lock.json` ainda apresentam metadados de uma função inicial do Appwrite e não descrevem as dependências da aplicação web. Portanto, os comandos de instalação e build precisam ser revisados antes de serem documentados como funcionais.
 
-## 🔒 Environment Variables
+Os arquivos `PWA_SETUP_GUIDE.md`, `PWA_OFFLINE_GUIDE.md` e os relatórios de correção registram etapas anteriores do desenvolvimento; suas afirmações de conclusão não substituem uma nova execução de build e testes.
 
-No environment variables required.
+## Próximas verificações técnicas
+
+1. Alinhar `package.json` e `package-lock.json` às dependências realmente usadas pelo projeto.
+2. Executar instalação limpa, lint e build de produção.
+3. Validar autenticação, permissões e variáveis do Appwrite.
+4. Testar instalação, atualização e funcionamento offline em dispositivos reais.
+5. Revisar os service workers para evitar conflito entre arquivos gerados e personalizados.
+
+## Objetivo
+
+Centralizar em uma única aplicação os recursos de organização do Grupo de Louvor da IPI Jac, mantendo o projeto separado dos repositórios de pequenos estudos e exercícios.
